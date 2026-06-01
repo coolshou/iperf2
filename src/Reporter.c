@@ -661,13 +661,17 @@ inline bool reporter_process_report (struct ReportHeader *reporthdr) {
 	if (done) {
 	    struct ReporterData *tmp = (struct ReporterData *)reporthdr->this_report;
 	    struct PacketRing *pr = tmp->packetring;
-	    pr->consumerdone = true;
 # ifdef HAVE_THREAD_DEBUG
 	    struct ReporterData *report = (struct ReporterData *) reporthdr->this_report;
 	    thread_debug( "Reporter thread signal traffic thread %p %p", (void *)report, (void *) report->packetring->awake_producer);
 #endif
-	    // Data Reports are special because the traffic thread needs to free them, just signal
+	    // Data Reports are special because the traffic thread needs to free them, just signal.
+	    // Hold the mutex when writing consumerdone so the store is ordered against the traffic
+	    // thread's mutex_lock on weak-memory-order architectures (e.g. ARM).
+	    Condition_Lock((*pr->awake_producer));
+	    pr->consumerdone = true;
 	    Condition_Signal(pr->awake_producer);
+	    Condition_Unlock((*pr->awake_producer));
 	}
 	break;
     case CONNECTION_REPORT:

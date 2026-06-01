@@ -112,8 +112,10 @@ void WriteAck::RunServer(void) {
   thread_debug("Write ack got final packet %p so signal cond %p (%p)", (void *) packet, \
 	       (void *) mSettings->ackring->awake_producer, (void *) mSettings);
 #endif
+  Condition_Lock((*(mSettings->ackring->awake_producer)));
   mSettings->ackring->consumerdone = true;
   Condition_Signal(mSettings->ackring->awake_producer);
+  Condition_Unlock((*(mSettings->ackring->awake_producer)));
 };
 
 void WriteAck::RunClient(void) {
