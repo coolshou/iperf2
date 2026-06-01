@@ -396,7 +396,9 @@ void Listener::Run() {
         }
         thread_start_all(server);
         if (isUDP(server) && (mCount != 0)) {
+            Condition_Lock(server->receiving);
             Condition_TimedWait(&server->receiving, 1);
+            Condition_Unlock(server->receiving);
         }
     }
 #if HAVE_THREAD_DEBUG
