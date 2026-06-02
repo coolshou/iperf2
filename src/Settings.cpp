@@ -2570,7 +2570,6 @@ void Settings_ModalOptions(struct thread_Settings *mExtSettings) {
             size_t len = strlen(results) + 1;
             mExtSettings->mIfrnametx = static_cast<char *>(calloc(len, sizeof(char)));
             strncpy(mExtSettings->mIfrnametx, results, len);
-            mExtSettings->mIfrnametx[len] = '\0';
         }
         if (isIPV6(mExtSettings)) strip_v6_brackets(mExtSettings->mHost);
         // get the socket address settings from the host, needed for link-local

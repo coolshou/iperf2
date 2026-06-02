@@ -79,7 +79,8 @@ int main(int argc, char **argv) {
                 cvalue = optarg;
                 break;
             case 'g':
-                strcpy(mcast_queryaddr, optarg);
+                strncpy(mcast_queryaddr, optarg, sizeof(mcast_queryaddr) - 1);
+                mcast_queryaddr[sizeof(mcast_queryaddr) - 1] = '\0';
                 break;
             case 't':
                 tvalue = optarg;
