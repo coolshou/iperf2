@@ -70,35 +70,36 @@ int main (int argc, char **argv) {
     int pid;
 
     opterr = 0;
-    while ((c = getopt (argc, argv, "c:dg:t:")) != -1) {
-	switch (c) {
-	case 'c':
-	    cvalue = optarg;
-	    break;
-	case 'g' :
-	    strcpy(mcast_queryaddr, optarg);
-	    break;
-	case 't':
-	    tvalue = optarg;
-	    break;
-	case 'd':
-	    daemonmode = 1;
-	    break;
-	case '?':
-	    if (optopt == 't')
-		fprintf (stderr, "Option -%c requires an integer argument.\n", optopt);
-	    else if (optopt == 'c')
-		fprintf (stderr, "Option -%c requires an integer argument.\n", optopt);
-	    else if (isprint (optopt))
-		fprintf (stderr, "Unknown option `-%c'.\n", optopt);
-	    else
-		fprintf (stderr,
-			 "Unknown option character `\\x%x'.\n",
-			 optopt);
-	default:
-	    fprintf(stderr,"Usage -c <count>, -d daemon, -g <group>, -t <period in seconds>\n");
-	    exit(-1);
-	}
+    while ((c = getopt(argc, argv, "c:dg:t:")) != -1) {
+        switch (c) {
+            case 'c':
+                cvalue = optarg;
+                break;
+            case 'g':
+                strncpy(mcast_queryaddr, optarg, sizeof(mcast_queryaddr) - 1);
+                mcast_queryaddr[sizeof(mcast_queryaddr) - 1] = '\0';
+                break;
+            case 't':
+                tvalue = optarg;
+                break;
+            case 'd':
+                daemonmode = 1;
+                break;
+            case '?':
+                if (optopt == 't')
+                    fprintf(stderr, "Option -%c requires an integer argument.\n", optopt);
+                else if (optopt == 'c')
+                    fprintf(stderr, "Option -%c requires an integer argument.\n", optopt);
+                else if (isprint(optopt))
+                    fprintf(stderr, "Unknown option `-%c'.\n", optopt);
+                else
+                    fprintf(stderr, "Unknown option character `\\x%x'.\n", optopt);
+            default:
+                fprintf(stderr,
+                        "Usage -c <count>, -d daemon, -g <group>, -t <period in "
+                        "seconds>\n");
+                exit(-1);
+        }
     }
     if (tvalue != NULL) {
 	queryinterval = atoi(tvalue);

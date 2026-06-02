@@ -2352,45 +2352,55 @@ void Settings_ModalOptions (struct thread_Settings *mExtSettings) {
 	if (!mExtSettings->mThreads)
 	    mExtSettings->mThreads = 1;
 
-	mExtSettings->mIfrnametx = NULL; // default off SO_BINDTODEVICE
-	if (((results = strtok(mExtSettings->mHost, "%")) != NULL) && ((results = strtok(NULL, "%")) != NULL)) {
-	    size_t len = strlen(results) + 1;
-	    mExtSettings->mIfrnametx = static_cast<char *>(calloc(len, sizeof(char)));
-	    strncpy(mExtSettings->mIfrnametx, results, len);
-	    mExtSettings->mIfrnametx[len] = '\0';
-	}
-	if (isIPV6(mExtSettings))
-	    strip_v6_brackets(mExtSettings->mHost);
-	// get the socket address settings from the host, needed for link-local and multicast tests
-	SockAddr_zeroAddress(&mExtSettings->peer);
-	SockAddr_remoteAddr(mExtSettings);
-	if (isIPV6(mExtSettings) && SockAddr_isLinklocal(&mExtSettings->peer)) {
-	    // link-local doesn't use SO_BINDTODEVICE but includes it in the host string
-	    // so stitch things back together and null the bind to name
-	    if (mExtSettings->mIfrnametx) {
-		strcat(mExtSettings->mHost, "%");
-		strcat(mExtSettings->mHost, mExtSettings->mIfrnametx);
-		free(mExtSettings->mIfrnametx);
-		mExtSettings->mIfrnametx = NULL;
-	    } else {
-		fprintf(stderr, "WARNING: usage of ipv6 link-local requires a device specifier, e.g. %s%%eth0\n", mExtSettings->mHost);
-	    }
-	    SockAddr_zeroAddress(&mExtSettings->peer); // for link-local, force getaddrinfo() in the connect
-	}
-	if (SockAddr_isMulticast(&mExtSettings->peer)) {
-	    bail = false;
-	    if (isFullDuplex(mExtSettings) || isReverse(mExtSettings) || (mExtSettings->mMode != kTest_Normal)) {
-		fprintf(stderr, "ERROR: options of --full-duplex, --reverse, -d and -r not supported with multicast addresses\n");
-		bail = true;
-	    } else if (isSyncTransferID(mExtSettings)) {
-		fprintf(stderr, "ERROR: option of --sync-transfer-id incompatibile with multicast\n");
-		bail = true;
-	    }
-	    if (bail)
-		exit(1);
-	    else
-		setMulticast(mExtSettings);
-	}
+        mExtSettings->mIfrnametx = NULL;  // default off SO_BINDTODEVICE
+        if (((results = strtok(mExtSettings->mHost, "%")) != NULL) && ((results = strtok(NULL, "%")) != NULL)) {
+            size_t len = strlen(results) + 1;
+            mExtSettings->mIfrnametx = static_cast<char *>(calloc(len, sizeof(char)));
+            strncpy(mExtSettings->mIfrnametx, results, len);
+        }
+        if (isIPV6(mExtSettings)) strip_v6_brackets(mExtSettings->mHost);
+        // get the socket address settings from the host, needed for link-local
+        // and multicast tests
+        SockAddr_zeroAddress(&mExtSettings->peer);
+        SockAddr_remoteAddr(mExtSettings);
+        if (isIPV6(mExtSettings) && SockAddr_isLinklocal(&mExtSettings->peer)) {
+            // link-local doesn't use SO_BINDTODEVICE but includes it in the
+            // host string so stitch things back together and null the bind to
+            // name
+            if (mExtSettings->mIfrnametx) {
+                strcat(mExtSettings->mHost, "%");
+                strcat(mExtSettings->mHost, mExtSettings->mIfrnametx);
+                free(mExtSettings->mIfrnametx);
+                mExtSettings->mIfrnametx = NULL;
+            } else {
+                fprintf(stderr,
+                        "WARNING: usage of ipv6 link-local requires a device "
+                        "specifier, e.g. "
+                        "%s%%eth0\n",
+                        mExtSettings->mHost);
+            }
+            SockAddr_zeroAddress(&mExtSettings->peer);  // for link-local, force getaddrinfo() in
+                                                        // the connect
+        }
+        if (SockAddr_isMulticast(&mExtSettings->peer)) {
+            bail = false;
+            if (isFullDuplex(mExtSettings) || isReverse(mExtSettings) || (mExtSettings->mMode != kTest_Normal)) {
+                fprintf(stderr,
+                        "ERROR: options of --full-duplex, --reverse, -d and -r not "
+                        "supported with "
+                        "multicast addresses\n");
+                bail = true;
+            } else if (isSyncTransferID(mExtSettings)) {
+                fprintf(stderr,
+                        "ERROR: option of --sync-transfer-id incompatibile with "
+                        "multicast\n");
+                bail = true;
+            }
+            if (bail)
+                exit(1);
+            else
+                setMulticast(mExtSettings);
+        }
     }
     if (isIncrSrcPort(mExtSettings) && !mExtSettings->mBindPort) {
 	fprintf(stderr, "WARN: option of --incr-srcport requires -B bind option w/port to be set\n");

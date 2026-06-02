@@ -123,7 +123,7 @@ static void __gettimestamp(char *timestr) {
         strftime(timestr, 200, "%T", t);
 #endif
         // strftime(buf, len, "%F %T", &t);
-	snprintf(&timestr[strlen(timestr)], strlen(timestr), ".%09ld", t1.tv_nsec);
+	snprintf(&timestr[strlen(timestr)], 200 - strlen(timestr), ".%09ld", t1.tv_nsec);
         timestr[199]='\0';
     } else {
         *timestr='\0';
