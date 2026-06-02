@@ -395,7 +395,12 @@ void Listener::Run() {
             Condition_Initialize(&server->receiving);
         }
         thread_start_all(server);
-        if (isUDP(server) && (mCount != 0)) {
+        // For normal UDP server mode, Server::RunUDP signals receiving as soon
+        // as the thread is ready, so this wait returns immediately.  For
+        // reverse mode the spawned thread is a client sender that never signals
+        // receiving, causing a 1-second timeout per stream that serializes -P N
+        // connection setup.  Skip the wait for reverse mode.
+        if (isUDP(server) && (mCount != 0) && !isServerReverse(server)) {
             Condition_Lock(server->receiving);
             Condition_TimedWait(&server->receiving, 1);
             Condition_Unlock(server->receiving);
