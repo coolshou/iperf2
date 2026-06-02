@@ -69,7 +69,7 @@ struct histogram *histogram_init(unsigned int bincount, unsigned int binwidth, f
         free(this);
         return(NULL);
     }
-    this->myname = (char *)malloc(strlen(name + 1));
+    this->myname = (char *)malloc(strlen(name) + 1);
     if (!this->myname) {
         fprintf(stderr,"Malloc failure in histogram init n\n");
         free(this->mybins);
@@ -120,6 +120,8 @@ void histogram_delete(struct histogram *h) {
 	free(h->mybins);
     if (h->myname)
 	free(h->myname);
+    if (h->outbuf)
+	free(h->outbuf);
     free(h);
   }
 }
@@ -147,7 +149,7 @@ int histogram_insert(struct histogram *h, float value, struct timeval *ts) {
     if (bin < 0) {
 	h->cntloweroutofbounds++;
 	return(-1);
-    } else if (bin > (int) h->bincount) {
+    } else if (bin >= (int) h->bincount) {
 	h->cntupperoutofbounds++;
 	return(-2);
     }
@@ -200,6 +202,8 @@ void histogram_print(struct histogram *h, double start, double end) {
     }
     if (!h->prev) {
 	h->prev = histogram_init(h->bincount, h->binwidth, h->offset, h->units, h->ci_lower, h->ci_upper, h->id, h->myname, h->Omit);
+	if (!h->prev)
+	  return;
     }
     int n = 0, ix, delta, lowerci, upperci, outliercnt, fence_lower, fence_upper, upper3stdev;
     int running=0;
@@ -249,7 +253,8 @@ void histogram_print(struct histogram *h, double start, double end) {
 	    h->prev->mybins[ix] = h->mybins[ix];
 	}
     }
-    h->outbuf[strlen(h->outbuf)-1] = '\0';
+    if (n > 0 && h->outbuf[n-1] == ',')
+	h->outbuf[n-1] = '\0';
     if (!upperci)
        upperci=h->bincount;
     if (!upper3stdev)
