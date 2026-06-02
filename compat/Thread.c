@@ -403,8 +403,14 @@ thread_run_wrapper(void *paramPtr) {
     // Destroy this thread object
     Settings_Destroy(thread);
     // signal the reporter thread now that thread state has changed
+    // Hold ReportCond's mutex when signaling so the reporter's subsequent
+    // Condition_Lock(ReportCond) creates a happens-before with this signal,
+    // guaranteeing visibility of the thread_sNum decrement above on
+    // weak-memory-order architectures (e.g. ARM).
     if (signal_on_exit) {
+        Condition_Lock(ReportCond);
         Condition_Signal(&ReportCond);
+        Condition_Unlock(ReportCond);
 #if HAVE_THREAD_DEBUG
         thread_debug("Signal sent to reporter thread");
 #endif
