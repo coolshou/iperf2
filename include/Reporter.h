@@ -369,12 +369,10 @@ struct TransferInfo {
     intmax_t cntDatagrams;
     intmax_t cntIPG;
     intmax_t PacketID;
-#if HAVE_UDP_L4S
     intmax_t cntCE;
     enum CE_STATE ce_state;
     struct timeval startTimeCE;
     struct RunningMMMStats CE_Duration;
-#endif
     double jitter;
     double IPGsum;
     double IPGsumcarry;
