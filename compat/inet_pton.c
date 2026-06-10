@@ -62,11 +62,7 @@ inet_pton(int af,
  * author:
  *      Paul Vixie, 1996.
  */
-int
-inet_pton4(src, dst)
-const char *src;
-unsigned char *dst;
-{
+int inet_pton4(const char *src, unsigned char *dst) {
     static const char digits[] = "0123456789";
     int saw_digit, octets, ch;
     unsigned char tmp[NS_INADDRSZ], *tp;
@@ -116,11 +112,7 @@ unsigned char *dst;
  *      Paul Vixie, 1996.
  */
 #if HAVE_IPV6
-int
-inet_pton6(src, dst)
-const char *src;
-unsigned char *dst;
-{
+int inet_pton6(const char *src, unsigned char *dst) {
     static const char xdigits_l[] = "0123456789abcdef",
     xdigits_u[] = "0123456789ABCDEF";
     unsigned char tmp[NS_IN6ADDRSZ], *tp, *endp, *colonp;
