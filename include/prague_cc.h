@@ -34,31 +34,32 @@ struct PragueState {
                           // parameters
     rate_tp m_init_rate;
     window_tp m_init_window;
-    rate_tp m_min_rate;
-    rate_tp m_max_rate;
-    size_tp m_max_packet_size;
-    time_tp m_frame_interval;
-    time_tp m_frame_budget;
-    // both-end variables
-    time_tp m_ts_remote;            // to keep the frozen timestamp from the peer, and
-                                    // echo it back defrosted
-    time_tp m_rtt;                  // last reported rtt (only for stats)
-    time_tp m_rtt_min;              // minimum report rtt (for cubic)
-    time_tp m_srtt;                 // our own measured and smoothed RTT (smoothing factor = 1/8)
-    time_tp m_vrtt;                 // our own virtual RTT = max(srtt, 25ms)
-                                    // receiver-end variables (to be echoed to sender)
-    time_tp m_r_prev_ts;            // used to see if an ack isn't older than the previous ack
-    count_tp m_r_packets_received;  // as a receiver, keep counters to echo back
-    count_tp m_r_packets_CE;
-    count_tp m_r_packets_lost;
-    bool m_r_error_L4S;  // as a receiver, check L4S-ECN validity to echo back
-                         // an error sender-end variables
-    time_tp m_cc_ts;
-    count_tp m_packets_received;  // latest known receiver end counters
-    count_tp m_packets_CE;
-    count_tp m_packets_lost;
-    count_tp m_packets_sent;
-    bool m_error_L4S;  // latest known receiver-end error state
+    rate_tp   m_min_rate;
+    rate_tp   m_max_rate;
+    size_tp   m_max_packet_size;
+    time_tp   m_frame_interval;
+    time_tp   m_frame_budget;
+// both-end variables
+    time_tp   m_ts_remote;     // to keep the frozen timestamp from the peer, and echo it back defrosted
+    time_tp   m_rtt;           // last reported rtt (only for stats)
+    time_tp   m_rtt_min;       // minimum report rtt (for cubic)
+    time_tp   m_srtt;          // our own measured and smoothed RTT (smoothing factor = 1/8)
+    time_tp   m_vrtt;          // our own virtual RTT = max(srtt, 25ms)
+// receiver-end variables (to be echoed to sender)
+    time_tp   m_r_prev_ts;            // used to see if an ack isn't older than the previous ack
+    count_tp  m_r_packets_received;   // as a receiver, keep counters to echo back
+    count_tp  m_r_packets_CE;
+    count_tp  m_r_packets_CE_prev;
+    count_tp  m_r_packets_lost;
+    bool      m_r_error_L4S;          // as a receiver, check L4S-ECN validity to echo back an error
+// sender-end variables
+    time_tp   m_cc_ts;
+    count_tp  m_packets_received;     // latest known receiver end counters
+    count_tp  m_packets_CE;
+    count_tp  m_packets_CE_prev;
+    count_tp  m_packets_lost;
+    count_tp  m_packets_sent;
+    bool      m_error_L4S;            // latest known receiver-end error state
     // sender-end cubic variabls
     time_tp m_cubic_epoch_start;
     window_tp m_cubic_last_max_fracwin;
@@ -178,7 +179,10 @@ class PragueCC : private PragueState {
         stats = *this;  // makes a copy of the internal state and parameters
     }
 
-    const PragueState *GetStatePtr()  // For logging purposes
+    int32_t Get_CECountServer();
+    int32_t Get_CECount();
+
+    const PragueState* GetStatePtr() // For logging purposes
     {
         return this;  // gives a const pointer for reading the live state
     }

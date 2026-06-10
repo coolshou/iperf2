@@ -130,80 +130,77 @@ int recvn(int inSock, char *outBuf, int inLen, int flags) {
 #ifdef HAVE_THREAD_DEBUG
                     WARN_errno(1, "recvn peek non-fatal");
 #endif
-                    break;
-                case 0:
-                    WARN(1, "recvn peek checking connection status");
+		break;
+	    case 0:
+		WARN(1, "recvn peek checking connection status");
 
 #ifdef MSG_DONTWAIT
-                    // Distinguish between no data available vs connection
-                    // closed
-                    {
-                        char test_byte;
-                        int test_recv = recv(inSock, &test_byte, 1, MSG_DONTWAIT);
-                        if (test_recv == 0) {
-                            // Definitely closed - peer performed orderly
-                            // shutdown
+		    // Distinguish between no data available vs connection closed
+		    {
+			char test_byte;
+			int test_recv = recv(inSock, &test_byte, 1, MSG_DONTWAIT);
+			if (test_recv == 0) {
+			    // Definitely closed - peer performed orderly shutdown
 #ifdef HAVE_THREAD_DEBUG
-                            WARN(1, "recvn peek peer close confirmed");
+			    WARN(1, "recvn peek peer close confirmed");
 #endif
-                            goto DONE;
-                        } else if (test_recv < 0 && (errno == EWOULDBLOCK || errno == EAGAIN)) {
-                            // Just no data available, connection still open,
-                            // continue waiting for data
-                            break;
-                        }
-                        // For other errors, fall through to peer close
-                    }
+			    goto DONE;
+			} else if (test_recv < 0 && (errno == EWOULDBLOCK || errno == EAGAIN)) {
+			    // Just no data available, connection still open, continue waiting for data
+			    break;
+			}
+			// For other errors, fall through to peer close
+		    }
 #else
-                    goto DONE;
+		goto DONE;
 #endif
-                    break;
-                default:
-                    break;
-            }
-        }
+		break;
+	    default :
+		break;
+	    }
+	}
     } else
 #endif
-    {
-        while ((nleft > 0) && !sInterupted) {
+	{
+	    while ((nleft > 0) && !sInterupted) {
 #if (HAVE_DECL_MSG_WAITALL)
-            nread = recv(inSock, ptr, nleft, MSG_WAITALL);
+		nread = recv(inSock, ptr, nleft, MSG_WAITALL);
 #else
-            nread = recv(inSock, ptr, nleft, 0);
+		nread = recv(inSock, ptr, nleft, 0);
 #endif
-            switch (nread) {
-                case SOCKET_ERROR:
-                    // Note: use TCP fatal error codes even for UDP
-                    if (FATALTCPREADERR(errno)) {
-                        WARN_errno(1, "recvn");
-                        nread = SOCKET_ERROR;
-                        sInterupted = 1;
-                        goto DONE;
-                    } else {
-                        nread = IPERF_SOCKET_ERROR_NONFATAL;
-                        goto DONE;
-                    }
+		switch (nread) {
+		case SOCKET_ERROR :
+		    // Note: use TCP fatal error codes even for UDP
+		    if (FATALTCPREADERR(errno)) {
+			WARN_errno(1, "recvn");
+			nread = SOCKET_ERROR;
+			sInterupted = 1;
+			goto DONE;
+		    } else {
+			nread = IPERF_SOCKET_ERROR_NONFATAL;
+			goto DONE;
+		    }
 #ifdef HAVE_THREAD_DEBUG
-                    WARN_errno(1, "recvn non-fatal");
+		    WARN_errno(1, "recvn non-fatal");
 #endif
-                    break;
-                case 0:
+		    break;
+		case 0:
 #ifdef HAVE_THREAD_DEBUG
-                    WARN(1, "recvn peer close");
+		    WARN(1, "recvn peer close");
 #endif
-                    nread = inLen - nleft;
-                    goto DONE;
-                    break;
-                default:
-                    nleft -= nread;
-                    ptr += nread;
-                    break;
-            }
-            nread = inLen - nleft;
-        }
-    }
-DONE:
-    return (nread);
+		    nread = inLen - nleft;
+		    goto DONE;
+		    break;
+		default :
+		    nleft -= nread;
+		    ptr   += nread;
+		    break;
+		}
+		nread = inLen - nleft;
+	    }
+	}
+  DONE:
+    return(nread);
 } /* end recvn */
 
 /* -------------------------------------------------------------------
@@ -258,11 +255,11 @@ DONE:
 /* -------------------------------------------------------------------
  * Write data with scheduled transmit time and/or IP TOS using control msgs
  * Returns number of bytes written, or -1 on error.
- * delay_ns: nanoseconds from now when packet should be transmitted (0 = no
- * delay) tos_value: IP Type of Service value (0-255, or -1 to skip TOS setting)
+ * delay_ns: nanoseconds from now when packet should be transmitted (0 = no delay)
+ * tos_value: IP Type of Service value (0-255, or -1 to skip TOS setting)
  * ------------------------------------------------------------------- */
 #if HAVE_DECL_SO_TXTIME
-int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_ns, int tos_value) {
+int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_ns, u_char tos_value) {
     struct msghdr msg;
     struct iovec iov;
     char control[CMSG_SPACE(sizeof(uint64_t)) + CMSG_SPACE(sizeof(int))];
@@ -277,7 +274,7 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
     assert(tos_value >= -1 && tos_value <= 255);
 
     /* Set up iovec */
-    iov.iov_base = (void *)inBuf;
+    iov.iov_base = (void*)inBuf;
     iov.iov_len = inLen;
 
     /* Set up message header */
@@ -294,10 +291,10 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
     /* Add SO_TXTIME control message if delay requested */
     if (delay_ns > 0) {
         /* Get current time */
-        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
-            WARN_errno(1, "writemsg_delay clock_gettime failed");
-            return -1;
-        }
+	if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+	    WARN_errno(1, "writemsg_delay clock_gettime failed");
+	    return -1;
+	}
 
         /* Calculate transmit time */
         txtime = (uint64_t)now.tv_sec * 1000000000ULL + now.tv_nsec + delay_ns;
@@ -310,25 +307,25 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
         cmsg->cmsg_level = SOL_SOCKET;
         cmsg->cmsg_type = SCM_TXTIME;
         cmsg->cmsg_len = CMSG_LEN(sizeof(uint64_t));
-        *((uint64_t *)CMSG_DATA(cmsg)) = txtime;
+        *((uint64_t*)CMSG_DATA(cmsg)) = txtime;
         cmsg = CMSG_NXTHDR(&msg, cmsg);
     }
     /* Add IP_TOS control message if TOS value specified */
     if (tos_value >= 0) {
-        if (cmsg == NULL) {
-            WARN(1, "writemsg_delay insufficient control buffer space for TOS");
-            return -1;
-        }
+	if (cmsg == NULL) {
+	    WARN(1, "writemsg_delay insufficient control buffer space for TOS");
+	    return -1;
+	}
 
-        cmsg->cmsg_level = IPPROTO_IP;
-        cmsg->cmsg_type = IP_TOS;
-        cmsg->cmsg_len = CMSG_LEN(sizeof(int));
-        *((int *)CMSG_DATA(cmsg)) = tos_value;
-        cmsg = CMSG_NXTHDR(&msg, cmsg);
+	cmsg->cmsg_level = IPPROTO_IP;
+	cmsg->cmsg_type = IP_TOS;
+	cmsg->cmsg_len = CMSG_LEN(sizeof(int));
+	*((int*)CMSG_DATA(cmsg)) = tos_value;
+	cmsg = CMSG_NXTHDR(&msg, cmsg);
     }
     /* Calculate actual control length used */
     if (cmsg != NULL) {
-        msg.msg_controllen = (char *)cmsg - (char *)control;
+        msg.msg_controllen = (char*)cmsg - (char*)control;
     } else {
         /* Calculate based on what we added */
         msg.msg_controllen = 0;
@@ -339,21 +336,16 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
     /* Send the message */
     result = sendmsg(inSock, &msg, 0);
     if (result < 0) {
-        if (errno == EINVAL) {
-            WARN(1, "writemsg_delay: control message not configured on socket");
-        } else if (errno == ENOTSUP) {
-            WARN(1,
-                 "writemsg_delay: control message not supported by "
-                 "kernel/driver");
-        } else if (errno == EPERM) {
-            WARN(1,
-                 "writemsg_delay: permission denied (may need CAP_NET_ADMIN "
-                 "for some "
-                 "options)");
-        } else {
-            WARN_errno(1, "writemsg_delay sendmsg failed");
-        }
-        return -1;
+	if (errno == EINVAL) {
+	    WARN(1, "writemsg_delay: control message not configured on socket");
+	} else if (errno == ENOTSUP) {
+	    WARN(1, "writemsg_delay: control message not supported by kernel/driver");
+	} else if (errno == EPERM) {
+	    WARN(1, "writemsg_delay: permission denied (may need CAP_NET_ADMIN for some options)");
+	} else {
+	    WARN_errno(1, "writemsg_delay sendmsg failed");
+	}
+	return -1;
     }
     return result;
 } /* end writemsg_delay */
@@ -371,7 +363,7 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
  * Returns number of bytes written, or -1 on error.
  * tos_value: IP Type of Service value (0-255)
  * ------------------------------------------------------------------- */
-int writemsg_tos(int inSock, const void *inBuf, int inLen, int tos_value) {
+int writemsg_tos(int inSock, const void *inBuf, int inLen, u_char tos_value) {
     return writemsg_delay_tos(inSock, inBuf, inLen, 0, tos_value);
 }
 int writemsg_delay(int inSock, const void *inBuf, int inLen, uint64_t delay_ns) {

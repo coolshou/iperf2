@@ -717,162 +717,163 @@ struct ReportHeader *InitIndividualReport(struct thread_Settings *inSettings) {
     ireport->packet_handler_pre_report = NULL;
     ireport->packet_handler_post_report = NULL;
     switch (inSettings->mThreadMode) {
-        case kMode_Server:
-            if (isUDP(inSettings)) {
-                ireport->packet_handler_post_report = reporter_handle_packet_server_udp;
-                ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
-                if ((inSettings->mIntervalMode == kInterval_Frames) && isIsochronous(inSettings)) {
-                    ireport->transfer_interval_handler = reporter_condprint_frame_interval_report_server_udp;
-                    ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
-                } else {
-                    ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
-                    if (isSumOnly(inSettings)) {
-                        ireport->info.output_handler = NULL;
-                    } else if (isTripTime(inSettings)) {
-                        if (isIsochronous(inSettings))
-                            if (inSettings->mReportMode == kReport_CSV)
-                                ireport->info.output_handler = udp_output_read_isochronous_csv;
-                            else
-                                ireport->info.output_handler = udp_output_read_triptime_isoch;
-                        else if (inSettings->mReportMode == kReport_CSV)
-                            ireport->info.output_handler = udp_output_read_triptime_csv;
-                        else
-                            ireport->info.output_handler = udp_output_read_triptime;
-                    } else if (isEnhanced(inSettings)) {
-                        if (inSettings->mReportMode == kReport_CSV)
-                            ireport->info.output_handler = udp_output_read_enhanced_csv;
-                        else
-                            ireport->info.output_handler = udp_output_read_enhanced;
-                    } else if (isFullDuplex(inSettings)) {
-                        if (inSettings->mReportMode == kReport_CSV)
-                            ireport->info.output_handler = udp_output_basic_csv;
-                        else
-                            ireport->info.output_handler = udp_output_read;
-                    } else {
-                        if (inSettings->mReportMode == kReport_CSV)
-                            ireport->info.output_handler = udp_output_basic_csv;
-                        else
-                            ireport->info.output_handler = udp_output_read;
-                    }
-                }
-            } else {  // TCP case
-                ireport->packet_handler_post_report = reporter_handle_packet_server_tcp;
-                ireport->transfer_protocol_handler = reporter_transfer_protocol_server_tcp;
-                if (isPeriodicBurst(inSettings)) {
-                    ireport->transfer_interval_handler = reporter_condprint_burst_interval_report_server_tcp;
-                    ireport->info.output_handler = tcp_output_burst_read;
-                    ireport->packet_handler_pre_report = reporter_handle_packet_server_tcp;
-                    ireport->packet_handler_post_report = NULL;
-                } else if ((inSettings->mIntervalMode == kInterval_Frames) && isIsochronous(inSettings)) {
-                    ireport->transfer_interval_handler = reporter_condprint_frame_interval_report_server_tcp;
-                    ireport->info.output_handler = tcp_output_frame_read_triptime;
-                    ireport->packet_handler_pre_report = reporter_handle_packet_server_tcp;
-                    ireport->packet_handler_post_report = NULL;
-                } else if (isSumOnly(inSettings)) {
-                    ireport->info.output_handler = NULL;
-                } else if (isTripTime(inSettings) && isIsochronous(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_read_isochronous_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_read_enhanced_isoch;
-                } else if (isTripTime(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_read_triptime_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_read_triptime;
-                } else if (isEnhanced(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_read_enhanced_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_read_enhanced;
-                } else if (!isFullDuplex(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_read;
-                } else {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_read;
-                }
-            }
-            break;
-        case kMode_Client:
-            ireport->packet_handler_post_report = reporter_handle_packet_client;
-            if (isUDP(inSettings)) {
-                ireport->transfer_protocol_handler = reporter_transfer_protocol_client_udp;
-                if (isSumOnly(inSettings)) {
-                    ireport->info.output_handler = NULL;
-                } else if (isIsochronous(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = udp_output_write_enhanced_csv;
-                    else
-                        ireport->info.output_handler = udp_output_write_enhanced_isoch;
-                } else if (isEnhanced(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = udp_output_write_enhanced_csv;
-                    else
-                        ireport->info.output_handler = udp_output_write_enhanced;
-                } else if (isFullDuplex(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = udp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = udp_output_write;
-                } else {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = udp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = udp_output_write;
-                }
-            } else {
-                ireport->transfer_protocol_handler = reporter_transfer_protocol_client_tcp;
-                if (isSumOnly(inSettings)) {
-                    ireport->info.output_handler = NULL;
-                } else if (isBounceBack(inSettings)) {
-                    ireport->packet_handler_post_report = reporter_handle_packet_bb_client;
-                    ireport->transfer_protocol_handler = reporter_transfer_protocol_client_bb_tcp;
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_write_bb_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_write_bb;
-                } else if (isIsochronous(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_write_enhanced_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_write_enhanced_isoch;
-                } else if (isTcpWriteTimes(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_write_enhanced_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_write_enhanced_write;
-                } else if (isEnhanced(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_write_enhanced_csv;
-                    else if (isFQPacing(inSettings))
-                        ireport->info.output_handler = tcp_output_write_enhanced_fq;
-                    else {
-                        ireport->info.output_handler = tcp_output_write_enhanced;
-                    }
-                } else if (isFullDuplex(inSettings)) {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_write;
-                } else {
-                    if (inSettings->mReportMode == kReport_CSV)
-                        ireport->info.output_handler = tcp_output_basic_csv;
-                    else
-                        ireport->info.output_handler = tcp_output_write;
-                }
-            }
-            break;
-        case kMode_Unknown:
-        case kMode_Reporter:
-        case kMode_ReporterClient:
-        case kMode_Listener:
-        default:
-            FAIL(1, "InitIndividualReport\n", inSettings);
+    case kMode_Server :
+	if (isUDP(inSettings)) {
+	    ireport->packet_handler_post_report = reporter_handle_packet_server_udp;
+	    ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
+	    if ((inSettings->mIntervalMode == kInterval_Frames) && isIsochronous(inSettings)) {
+		ireport->transfer_interval_handler = reporter_condprint_frame_interval_report_server_udp;
+		ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
+	    } else {
+		ireport->transfer_protocol_handler = reporter_transfer_protocol_server_udp;
+		if (isSumOnly(inSettings)) {
+		    ireport->info.output_handler = NULL;
+		} else if (isTripTime(inSettings)) {
+		    if (isIsochronous(inSettings))
+			if (inSettings->mReportMode == kReport_CSV)
+			    ireport->info.output_handler = udp_output_read_isochronous_csv;
+			else
+			    ireport->info.output_handler = udp_output_read_triptime_isoch;
+		    else
+			if (inSettings->mReportMode == kReport_CSV)
+			    ireport->info.output_handler = udp_output_read_triptime_csv;
+			else
+			    ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_read_triptime_l4s : udp_output_read_triptime);
+		} else if (isEnhanced(inSettings)) {
+		    if (inSettings->mReportMode == kReport_CSV)
+			ireport->info.output_handler = udp_output_read_enhanced_csv;
+		    else
+			ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_read_enhanced_l4s : udp_output_read_enhanced);
+		} else if (isFullDuplex(inSettings)) {
+		    if (inSettings->mReportMode == kReport_CSV)
+			ireport->info.output_handler = udp_output_basic_csv;
+		    else
+			ireport->info.output_handler = udp_output_read;
+		} else {
+		    if (inSettings->mReportMode == kReport_CSV)
+			ireport->info.output_handler = udp_output_basic_csv;
+		    else
+			ireport->info.output_handler = udp_output_read;
+		}
+	    }
+	} else {  // TCP case
+	    ireport->packet_handler_post_report = reporter_handle_packet_server_tcp;
+	    ireport->transfer_protocol_handler = reporter_transfer_protocol_server_tcp;
+	    if (isPeriodicBurst(inSettings)) {
+		ireport->transfer_interval_handler = reporter_condprint_burst_interval_report_server_tcp;
+		ireport->info.output_handler = tcp_output_burst_read;
+		ireport->packet_handler_pre_report = reporter_handle_packet_server_tcp;
+		ireport->packet_handler_post_report = NULL;
+	    } else if ((inSettings->mIntervalMode == kInterval_Frames) && isIsochronous(inSettings)) {
+		ireport->transfer_interval_handler = reporter_condprint_frame_interval_report_server_tcp;
+		ireport->info.output_handler = tcp_output_frame_read_triptime;
+		ireport->packet_handler_pre_report = reporter_handle_packet_server_tcp;
+		ireport->packet_handler_post_report = NULL;
+	    } else if (isSumOnly(inSettings)) {
+		ireport->info.output_handler = NULL;
+	    } else if (isTripTime(inSettings) && isIsochronous(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_read_isochronous_csv;
+		else
+		    ireport->info.output_handler = tcp_output_read_enhanced_isoch;
+	    } else if (isTripTime(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_read_triptime_csv;
+		else
+		    ireport->info.output_handler = tcp_output_read_triptime;
+	    } else if (isEnhanced(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_read_enhanced_csv;
+		else
+		    ireport->info.output_handler = tcp_output_read_enhanced;
+	    } else if (!isFullDuplex(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_basic_csv;
+		else
+		    ireport->info.output_handler = tcp_output_read;
+	    } else {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_basic_csv;
+		else
+		    ireport->info.output_handler = tcp_output_read;
+	    }
+	}
+	break;
+    case kMode_Client :
+	ireport->packet_handler_post_report = reporter_handle_packet_client;
+	if (isUDP(inSettings)) {
+	    ireport->transfer_protocol_handler = reporter_transfer_protocol_client_udp;
+            if (isSumOnly(inSettings)) {
+		ireport->info.output_handler = NULL;
+	    } else if (isIsochronous(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = udp_output_write_enhanced_csv;
+		else
+		    ireport->info.output_handler = udp_output_write_enhanced_isoch;
+	    } else if (isEnhanced(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = udp_output_write_enhanced_csv;
+		else
+		    ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_write_enhanced_l4s : udp_output_write_enhanced);
+	    } else if (isFullDuplex(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = udp_output_basic_csv;
+		else
+		    ireport->info.output_handler = udp_output_write;
+	    } else {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = udp_output_basic_csv;
+		else
+		    ireport->info.output_handler = udp_output_write;
+	    }
+	} else {
+	    ireport->transfer_protocol_handler = reporter_transfer_protocol_client_tcp;
+	    if (isSumOnly(inSettings)) {
+		ireport->info.output_handler = NULL;
+	    } else if (isBounceBack(inSettings)) {
+		ireport->packet_handler_post_report = reporter_handle_packet_bb_client;
+		ireport->transfer_protocol_handler = reporter_transfer_protocol_client_bb_tcp;
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_write_bb_csv;
+		else
+		    ireport->info.output_handler = tcp_output_write_bb;
+	    } else if (isIsochronous(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_write_enhanced_csv;
+		else
+		    ireport->info.output_handler = tcp_output_write_enhanced_isoch;
+	    } else if (isTcpWriteTimes(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_write_enhanced_csv;
+		else
+		    ireport->info.output_handler = tcp_output_write_enhanced_write;
+	    } else if (isEnhanced(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_write_enhanced_csv;
+		else if (isFQPacing(inSettings))
+		    ireport->info.output_handler = tcp_output_write_enhanced_fq;
+		else {
+		    ireport->info.output_handler = tcp_output_write_enhanced;
+		}
+	    } else if (isFullDuplex(inSettings)) {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_basic_csv;
+		else
+		    ireport->info.output_handler = tcp_output_write;
+	    } else {
+		if (inSettings->mReportMode == kReport_CSV)
+		    ireport->info.output_handler = tcp_output_basic_csv;
+		else
+		    ireport->info.output_handler = tcp_output_write;
+	    }
+	}
+	break;
+    case kMode_Unknown :
+    case kMode_Reporter :
+    case kMode_ReporterClient :
+    case kMode_Listener:
+    default:
+	FAIL(1, "InitIndividualReport\n", inSettings);
     }
 
     if (inSettings->mThreadMode == kMode_Server) {

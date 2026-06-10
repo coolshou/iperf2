@@ -183,6 +183,11 @@ enum ReportSubType { FULLDUPLEXSUM_REPORT = 1, HOSTSUM_REPORT, TOTALSUM_REPORT }
 
 enum TansferIDType { REVERSED = 1, NORMAL };
 
+enum CE_STATE {
+    OFF = 0,
+    ON
+};
+
 union SendReadStats {
     struct ReadStats read;
     struct WriteStats write;
@@ -290,6 +295,7 @@ struct ShiftCounters {
     struct ShiftIntCounter Datagrams;
     struct ShiftIntCounter IPG;
     struct ShiftIntCounter SrcPortMismatch;
+    struct ShiftIntCounter CE;
 };
 
 struct IsochStats {
@@ -363,6 +369,12 @@ struct TransferInfo {
     intmax_t cntDatagrams;
     intmax_t cntIPG;
     intmax_t PacketID;
+#if HAVE_UDP_L4S
+    intmax_t cntCE;
+    enum CE_STATE ce_state;
+    struct timeval startTimeCE;
+    struct RunningMMMStats CE_Duration;
+#endif
     double jitter;
     double IPGsum;
     double IPGsumcarry;
@@ -566,6 +578,8 @@ void udp_output_read(struct TransferInfo *stats);
 void udp_output_read_enhanced(struct TransferInfo *stats);
 void udp_output_read_triptime(struct TransferInfo *stats);
 void udp_output_read_triptime_isoch(struct TransferInfo *stats);
+void udp_output_read_enhanced_l4s(struct TransferInfo *stats);
+void udp_output_read_triptime_l4s(struct TransferInfo *stats);
 void udp_output_sum_read(struct TransferInfo *stats);
 void udp_output_sum_read_enhanced(struct TransferInfo *stats);
 void udp_output_sumcnt(struct TransferInfo *stats);
@@ -575,7 +589,8 @@ void udp_output_write(struct TransferInfo *stats);
 void udp_output_sum_write(struct TransferInfo *stats);
 void udp_output_write_enhanced(struct TransferInfo *stats);
 void udp_output_write_enhanced_isoch(struct TransferInfo *stats);
-void udp_output_sum_write_enhanced(struct TransferInfo *stats);
+void udp_output_write_enhanced_l4s (struct TransferInfo *stats);
+void udp_output_sum_write_enhanced (struct TransferInfo *stats);
 void udp_output_sumcnt_write(struct TransferInfo *stats);
 void udp_output_sumcnt_write_enhanced(struct TransferInfo *stats);
 void udp_output_sumcnt_enhanced(struct TransferInfo *stats);

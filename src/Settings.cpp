@@ -76,6 +76,7 @@
 #include "iperf_formattime.h"
 #include "Extractor.h"
 #include <math.h>
+#include "prague_cc.h"
 
 static int reversetest = 0;
 static int fullduplextest = 0;
@@ -207,65 +208,65 @@ const struct option long_options[] = {
 #else
     {"reverse", no_argument, NULL, 'R'},
 #endif
-    {"sync-transfer-id", no_argument, &synctransferid, 1},
-    {"tos", required_argument, NULL, 'S'},
-    {"ttl", required_argument, NULL, 'T'},
-    {"single_udp", no_argument, NULL, 'U'},
-    {"ipv6_domain", no_argument, NULL, 'V'},
-    {"suggest_win_size", no_argument, NULL, 'W'},
-    {"peer-detect", no_argument, NULL, 'X'},
-    {"tcp-congestion", required_argument, NULL, 'Z'},
-    {"histograms", optional_argument, &histogram, 1},
-    {"hide-ips", no_argument, &hideips, 1},
-    {"jitter-histograms", optional_argument, &jitter_histogram, 1},
-    {"udp-histograms", optional_argument, &histogram, 1},  // keep support per 2.0.13 usage
-    {"l2checks", no_argument, &l2checks, 1},
-    {"ignore-shutdown", no_argument, &ignoreshutdown, 1},
-    {"incr-dstip", no_argument, &incrdstip, 1},
-    {"incr-srcip", no_argument, &incrsrcip, 1},
-    {"incr-dstport", no_argument, &incrdstport, 1},
-    {"incr-srcport", no_argument, &incrsrcport, 1},
-    {"sum-dstip", no_argument, &sumdstip, 1},
-    {"txstart-time", required_argument, &txstarttime, 1},
-    {"txdelay-time", required_argument, &txholdback, 1},
-    {"fq-rate", required_argument, &fqrate, 1},
-    {"fq-rate-step", required_argument, &fqratestep, 1},
-    {"fq-rate-step-interval", required_argument, &fqratestepinterval, 1},
-    {"trip-times", no_argument, &triptime, 1},
-    {"no-udp-fin", no_argument, &noudpfin, 1},
-    {"connect-only", optional_argument, &connectonly, 1},
-    {"connect-retry-time", required_argument, &connectretrytime, 1},
-    {"connect-retry-timer", required_argument, &connectretryinterval, 1},
-    {"no-connect-sync", no_argument, &noconnectsync, 1},
-    {"full-duplex", no_argument, &fullduplextest, 1},
-    {"ipg", required_argument, &burstipg, 1},
-    {"isochronous", optional_argument, &isochronous, 1},
-    {"sum-only", no_argument, &sumonly, 1},
-    {"local-only", optional_argument, &so_dontroute, 1},
-    {"omit", required_argument, &omit, 1},
-    {"near-congestion", optional_argument, &nearcongest, 1},
-    {"permit-key", optional_argument, &permitkey, 1},
-    {"permit-key-timeout", required_argument, &permitkeytimeout, 1},
-    {"burst-size", required_argument, &burstsize, 1},
-    {"burst-period", required_argument, &burstperiodic, 1},
-    {"set-rand-seed", required_argument, &setrandseed, 1},
-    {"skip-rx-copy", no_argument, &skiprxcopy, 1},
-    {"tos-override", required_argument, &overridetos, 1},
-    {"tcp-rx-window-clamp", required_argument, &rxwinclamp, 1},
-    {"tcp-quickack", no_argument, &tcpquickack, 1},
-    {"send-delay", required_argument, &senddelay, 1},
-    {"tcp-write-prefetch", required_argument, &txnotsentlowwater, 1},  // see doc/DESIGN_NOTES
-    {"tcp-write-times", no_argument, &tcpwritetimes, 1},
-    {"test-exchange-timeout", required_argument, &testxchangetimeout, 1},
-    {"tap-dev", optional_argument, &tapif, 1},
-    {"tun-dev", optional_argument, &tunif, 1},
-    {"udp-l4s", no_argument, &udpl4s, 1},
-    {"udp-l4s-video", optional_argument, &udpl4svideo, 1},
-    {"working-load", optional_argument, &workingload, 1},
-    {"working-load-cca", required_argument, &loadcca, 1},
-    {"tcp-cca", required_argument, &primarycca, 1},
-    {"utc", no_argument, &utctimes, 1},
-    {"NUM_REPORT_STRUCTS", required_argument, &numreportstructs, 1},
+{"sync-transfer-id", no_argument, &synctransferid, 1},
+{"tos",        required_argument, NULL, 'S'},
+{"ttl",        required_argument, NULL, 'T'},
+{"single_udp",       no_argument, NULL, 'U'},
+{"ipv6_domain",      no_argument, NULL, 'V'},
+{"suggest_win_size", no_argument, NULL, 'W'},
+{"peer-detect",      no_argument, NULL, 'X'},
+{"tcp-congestion", required_argument, NULL, 'Z'},
+{"histograms", optional_argument, &histogram, 1},
+{"hide-ips", no_argument, &hideips, 1},
+{"jitter-histograms", optional_argument, &jitter_histogram, 1},
+{"udp-histograms", optional_argument, &histogram, 1}, // keep support per 2.0.13 usage
+{"l2checks", no_argument, &l2checks, 1},
+{"ignore-shutdown", no_argument, &ignoreshutdown, 1},
+{"incr-dstip", no_argument, &incrdstip, 1},
+{"incr-srcip", no_argument, &incrsrcip, 1},
+{"incr-dstport", no_argument, &incrdstport, 1},
+{"incr-srcport", no_argument, &incrsrcport, 1},
+{"sum-dstip", no_argument, &sumdstip, 1},
+{"txstart-time", required_argument, &txstarttime, 1},
+{"txdelay-time", required_argument, &txholdback, 1},
+{"fq-rate", required_argument, &fqrate, 1},
+{"fq-rate-step", required_argument, &fqratestep, 1},
+{"fq-rate-step-interval", required_argument, &fqratestepinterval, 1},
+{"trip-times", no_argument, &triptime, 1},
+{"no-udp-fin", no_argument, &noudpfin, 1},
+{"connect-only", optional_argument, &connectonly, 1},
+{"connect-retry-time", required_argument, &connectretrytime, 1},
+{"connect-retry-timer", required_argument, &connectretryinterval, 1},
+{"no-connect-sync", no_argument, &noconnectsync, 1},
+{"full-duplex", no_argument, &fullduplextest, 1},
+{"ipg", required_argument, &burstipg, 1},
+{"isochronous", optional_argument, &isochronous, 1},
+{"sum-only", no_argument, &sumonly, 1},
+{"local-only", optional_argument, &so_dontroute, 1},
+{"omit", required_argument, &omit, 1},
+{"near-congestion", optional_argument, &nearcongest, 1},
+{"permit-key", optional_argument, &permitkey, 1},
+{"permit-key-timeout", required_argument, &permitkeytimeout, 1},
+{"burst-size", required_argument, &burstsize, 1},
+{"burst-period", required_argument, &burstperiodic, 1},
+{"set-rand-seed", required_argument, &setrandseed, 1},
+{"skip-rx-copy", no_argument, &skiprxcopy, 1},
+{"tos-override", required_argument, &overridetos, 1},
+{"tcp-rx-window-clamp", required_argument, &rxwinclamp, 1},
+{"tcp-quickack", no_argument, &tcpquickack, 1},
+{"send-delay", required_argument, &senddelay, 1},
+{"tcp-write-prefetch", required_argument, &txnotsentlowwater, 1}, // see doc/DESIGN_NOTES
+{"tcp-write-times", no_argument, &tcpwritetimes, 1},
+{"test-exchange-timeout", required_argument, &testxchangetimeout, 1},
+{"tap-dev", optional_argument, &tapif, 1},
+{"tun-dev", optional_argument, &tunif, 1},
+{"udp-l4s", no_argument, &udpl4s, 1},
+{"udp-l4s-video", optional_argument, &udpl4svideo, 1},
+{"working-load", optional_argument, &workingload, 1},
+{"working-load-cca", required_argument, &loadcca, 1},
+{"tcp-cca", required_argument, &primarycca, 1},
+{"utc", no_argument, &utctimes, 1},
+{"NUM_REPORT_STRUCTS", required_argument, &numreportstructs, 1},
 #ifdef WIN32
     {"reverse", no_argument, &reversetest, 1},
 #endif
@@ -522,7 +523,8 @@ void Settings_Destroy(struct thread_Settings *mSettings) {
 #if HAVE_THREAD_DEBUG
     thread_debug("Free thread settings=%p", mSettings);
 #endif
-    if (mSettings->tuntapdev) close(mSettings->tuntapdev);
+    if (mSettings->tuntapdev)
+	close(mSettings->tuntapdev);
 
     // FIX 1: Close Extractor file if it was opened
     Extractor_Destroy(mSettings);
@@ -614,30 +616,30 @@ void Settings_Interpret(char option, const char *optarg, struct thread_Settings 
             setIPV6(mExtSettings);
             break;
 
-        case 'b':  // offered load
-        {
-            char *tmp = new char[strlen(optarg) + 1];
-            strcpy(tmp, optarg);
-            // scan for PPS units, just look for 'p' as that's good enough
-            if ((((results = strtok(tmp, "p")) != NULL) && strcmp(results, optarg) != 0) ||
-                (((results = strtok(tmp, "P")) != NULL) && strcmp(results, optarg) != 0)) {
-                mExtSettings->mAppRateUnits = kRate_PPS;
-                mExtSettings->mAppRate = byte_atoi(results);
-            } else {
-                mExtSettings->mAppRateUnits = kRate_BW;
-                mExtSettings->mAppRate = byte_atoi(optarg);
-                if (((results = strtok(tmp, ",")) != NULL) && strcmp(results, optarg) != 0) {
-                    setVaryLoad(mExtSettings);
-                    mExtSettings->mVariance = byte_atoi(optarg);
-                }
-            }
-            delete[] tmp;
-        }
-            setBWSet(mExtSettings);
-            break;
-        case 'c':  // client mode w/ server host to connect to
-            mExtSettings->mHost = new char[strlen(optarg) + 1];
-            strcpy(mExtSettings->mHost, optarg);
+    case 'b': // offered load
+    {
+	char *tmp= new char [strlen(optarg) + 1];
+	strcpy(tmp, optarg);
+	// scan for PPS units, just look for 'p' as that's good enough
+	if ((((results = strtok(tmp, "p")) != NULL) && strcmp(results,optarg) != 0) \
+	    || (((results = strtok(tmp, "P")) != NULL)  && strcmp(results,optarg) != 0)) {
+	    mExtSettings->mAppRateUnits = kRate_PPS;
+	    mExtSettings->mAppRate = byte_atoi(results);
+	} else {
+	    mExtSettings->mAppRateUnits = kRate_BW;
+	    mExtSettings->mAppRate = byte_atoi(optarg);
+	    if (((results = strtok(tmp, ",")) != NULL) && strcmp(results,optarg) != 0) {
+		setVaryLoad(mExtSettings);
+		mExtSettings->mVariance = byte_atoi(optarg);
+	    }
+	}
+	delete [] tmp;
+	setBWSet(mExtSettings);
+	break;
+    }
+    case 'c': // client mode w/ server host to connect to
+	mExtSettings->mHost = new char[strlen(optarg) + 1 ];
+	strcpy(mExtSettings->mHost, optarg);
 
             if (mExtSettings->mThreadMode == kMode_Unknown) {
                 mExtSettings->mThreadMode = kMode_Client;
@@ -1363,29 +1365,26 @@ void Settings_Interpret(char option, const char *optarg, struct thread_Settings 
 #if HAVE_DECL_TCP_QUICKACK
                 setTcpQuickAck(mExtSettings);
 #endif
-            }
-            if (senddelay) {
-                senddelay = 0;
+	}
+	if (senddelay) {
+	    senddelay = 0;
 #if HAVE_DECL_TCP_TX_DELAY || HAVE_DECL_SO_TXTIME
-                char *end;
-                mExtSettings->mSendDelay = strtof(optarg, &end);
-                if (*end != '\0') {
-                    fprintf(stderr, "ERROR: Invalid value of '%s' for --send-delay\n", optarg);
-                    exit(1);
-                }
-                if (mExtSettings->mSendDelay >= 0.001) {  // smallest value is one us, units are ms
+	    char *end;
+	    mExtSettings->mSendDelay = strtof(optarg,&end);
+	    if (*end != '\0') {
+		fprintf (stderr, "ERROR: Invalid value of '%s' for --send-delay\n", optarg);
+		exit(1);
+	    }
+	    if (mExtSettings->mSendDelay >= 0.001) { // smallest value is one us, units are ms
 #ifdef TCP_TX_DELAY
-                    setSendDelay(mExtSettings);
-                    setEnhanced(mExtSettings);
+		setSendDelay(mExtSettings);
+		setEnhanced(mExtSettings);
 #endif
-                } else {
-                    fprintf(stderr, "The --send-delay smallest unti is one microsecond \n");
-                }
+	    } else {
+		fprintf(stderr, "The --send-delay smallest unti is one microsecond \n");
+	    }
 #else
-                fprintf(stderr,
-                        "The --send-delay option is not available on this "
-                        "operating "
-                        "system\n");
+	    fprintf(stderr, "The --send-delay option is not available on this operating system\n");
 #endif
             }
             if (utctimes) {
@@ -1609,9 +1608,9 @@ void Settings_Interpret(char option, const char *optarg, struct thread_Settings 
 #if !HAVE_UDP_L4S
                 fprintf(stderr, "WARN: UDP L4S --udp-l4s not supported\n");
 #else
-                setUDP(mExtSettings);
-                setUDPL4S(mExtSettings);
-                setEnhanced(mExtSettings);
+	    setUDP(mExtSettings);
+	    setUDPL4S(mExtSettings);
+	    setEnhanced(mExtSettings);
 #endif
             }
             if (udpl4svideo) {
@@ -1699,22 +1698,22 @@ void Settings_ModalOptions(struct thread_Settings *mExtSettings) {
     char *results;
     // Handle default read/write sizes based on v4, v6, UDP or TCP
     if (!isBuflenSet(mExtSettings)) {
-        if (isUDP(mExtSettings)) {
-            if (mExtSettings->mThreadMode == kMode_Client) {
-                if (isIPV6(mExtSettings)) {
-                    mExtSettings->mBufLen = kDefault_UDPTxBufLenV6;
-                } else {
-                    mExtSettings->mBufLen = kDefault_UDPTxBufLen;
-                }
-            } else {
-                mExtSettings->mBufLen = kDefault_UDPRxBufLen;
-            }
-        } else {
-            if (isBounceBack(mExtSettings))
-                mExtSettings->mBufLen = kDefault_TCPBufLen;
-            else
-                mExtSettings->mBufLen = kDefault_TCPBufLen;
-        }
+	if (isUDP(mExtSettings)) {
+	    if (mExtSettings->mThreadMode == kMode_Client) {
+		if (isIPV6(mExtSettings)) {
+		    mExtSettings->mBufLen = kDefault_UDPTxBufLenV6;
+		} else {
+		    mExtSettings->mBufLen = kDefault_UDPTxBufLen;
+		}
+	    } else {
+		mExtSettings->mBufLen = kDefault_UDPRxBufLen;
+	    }
+	} else {
+	    if (isBounceBack(mExtSettings))
+	        mExtSettings->mBufLen = kDefault_TCPBufLen;
+	    else
+	        mExtSettings->mBufLen = kDefault_TCPBufLen;
+	}
     }
     if (!mExtSettings->mPortLast) mExtSettings->mPortLast = mExtSettings->mPort;
 
@@ -1724,49 +1723,41 @@ void Settings_ModalOptions(struct thread_Settings *mExtSettings) {
     }
 
     if (mExtSettings->mThreadMode == kMode_Client) {
-        if (isModeTime(mExtSettings) && infinitetime) {
-            unsetModeTime(mExtSettings);
-            setModeInfinite(mExtSettings);
-            fprintf(stderr,
-                    "WARNING: client will send traffic forever or until an "
-                    "external "
-                    "signal (e.g. "
-                    "SIGINT or SIGTERM) occurs to stop it\n");
-        }
-        // Handle default UDP offered load (TCP will be max, i.e. no read() or
-        // write() rate limiting)
-        if (isUDP(mExtSettings)) {
-            if (!isBWSet(mExtSettings)) {
-                if ((static_cast<int>(mExtSettings->mBurstSize) == 0) && !isPeriodicBurst(mExtSettings)) {
-                    mExtSettings->mAppRate = kDefault_UDPRate;
-                } else if ((static_cast<int>(mExtSettings->mBurstSize) == 0) && isPeriodicBurst(mExtSettings)) {
-                    mExtSettings->mBurstSize = byte_atoi("1M");  // default to 1 Mbyte
-                    setBurstSize(mExtSettings);
-                } else if ((static_cast<int>(mExtSettings->mBurstSize) != 0) && !isPeriodicBurst(mExtSettings)) {
-                    mExtSettings->mFPS = 1.0;
-                    setPeriodicBurst(mExtSettings);
-                }
-            } else {
-                if ((mExtSettings->mAppRateUnits == kRate_PPS) &&
-                    ((static_cast<int>(mExtSettings->mBurstSize) != 0) || isPeriodicBurst(mExtSettings))) {
-                    mExtSettings->mAppRateUnits = kRate_BW;
-                    mExtSettings->mAppRate = mExtSettings->mAppRate * mExtSettings->mBufLen * 8;
-                }
-                if ((static_cast<int>(mExtSettings->mBurstSize) == 0) && isPeriodicBurst(mExtSettings)) {
-                    mExtSettings->mBurstSize = static_cast<uint32_t>((mExtSettings->mAppRate / 8) / mExtSettings->mFPS);
-                    setBurstSize(mExtSettings);
-                } else if ((static_cast<int>(mExtSettings->mBurstSize) != 0) && !isPeriodicBurst(mExtSettings)) {
-                    mExtSettings->mFPS = (static_cast<double>(mExtSettings->mAppRate / 8) /
-                                          static_cast<double>(mExtSettings->mBurstSize));
-                    setPeriodicBurst(mExtSettings);
-                }
-            }
-            //	    printf("**** fps = %f %f %f\n", mExtSettings->mFPS,
-            // static_cast<double> (mExtSettings->mAppRate), static_cast<double>
-            //(mExtSettings->mBurstSize));
-        } else if (isBWSet(mExtSettings) && (mExtSettings->mAppRate <= 0)) {
-            unsetBWSet(mExtSettings);
-        }
+	if (isModeTime(mExtSettings) && infinitetime) {
+	    unsetModeTime(mExtSettings);
+	    setModeInfinite(mExtSettings);
+	    fprintf(stderr, "WARNING: client will send traffic forever or until an external signal (e.g. SIGINT or SIGTERM) occurs to stop it\n");
+	}
+	// Handle default UDP offered load (TCP will be max, i.e. no read() or write() rate limiting)
+	if (isUDP(mExtSettings)) {
+	    if (!isBWSet(mExtSettings)) {
+		if ((static_cast<int> (mExtSettings->mBurstSize) == 0) && !isPeriodicBurst(mExtSettings)) {
+		    mExtSettings->mAppRate = (isUDPL4S(mExtSettings) ? PRAGUE_MAXRATE : kDefault_UDPRate);
+		} else if ((static_cast<int> (mExtSettings->mBurstSize) == 0) && isPeriodicBurst(mExtSettings)) {
+		    mExtSettings->mBurstSize = byte_atoi("1M"); //default to 1 Mbyte
+		    setBurstSize(mExtSettings);
+		} else if ((static_cast<int> (mExtSettings->mBurstSize) != 0) && !isPeriodicBurst(mExtSettings)) {
+		    mExtSettings->mFPS = 1.0;
+		    setPeriodicBurst(mExtSettings);
+		}
+	    } else {
+		if ((mExtSettings->mAppRateUnits == kRate_PPS) && \
+		    ((static_cast<int> (mExtSettings->mBurstSize) != 0) || isPeriodicBurst(mExtSettings))) {
+		    mExtSettings->mAppRateUnits = kRate_BW;
+		    mExtSettings->mAppRate = mExtSettings->mAppRate * mExtSettings->mBufLen * 8;
+		}
+		if ((static_cast<int> (mExtSettings->mBurstSize) == 0) && isPeriodicBurst(mExtSettings)) {
+		    mExtSettings->mBurstSize = static_cast <uint32_t> ((mExtSettings->mAppRate / 8) / mExtSettings->mFPS);
+		    setBurstSize(mExtSettings);
+		} else if ((static_cast<int> (mExtSettings->mBurstSize) != 0) && !isPeriodicBurst(mExtSettings)) {
+		    mExtSettings->mFPS = (static_cast<double>(mExtSettings->mAppRate / 8) /static_cast<double>(mExtSettings->mBurstSize));
+		    setPeriodicBurst(mExtSettings);
+		}
+	    }
+//	    printf("**** fps = %f %f %f\n", mExtSettings->mFPS, static_cast<double> (mExtSettings->mAppRate), static_cast<double> (mExtSettings->mBurstSize));
+	} else if (isBWSet(mExtSettings) && (mExtSettings->mAppRate <= 0)) {
+	    unsetBWSet(mExtSettings);
+	}
     }
     if (isHideIPs(mExtSettings)) {
         char hide_string[] = "(**hidden**)";
@@ -1875,34 +1866,277 @@ void Settings_ModalOptions(struct thread_Settings *mExtSettings) {
             }
         }
 #endif
-        if (!isUDP(mExtSettings) && isTxHoldback(mExtSettings) && isTxStartTime(mExtSettings)) {
-            fprintf(stderr,
-                    "ERROR: options of --txstart-time and --txdelay-time are "
-                    "mutually exclusive\n");
-            bail = true;
-        } else if (isTxStartTime(mExtSettings) || isTxHoldback(mExtSettings)) {
-            Timestamp now;
-            if (isTxStartTime(mExtSettings)) {
-                if (mExtSettings->txstart_epoch.tv_sec < 0) {
-                    fprintf(stderr, "ERROR: --txstart-time must be a positive value\n");
-                    unsetTxStartTime(mExtSettings);
-                    bail = true;
-                } else if ((mExtSettings->txstart_epoch.tv_sec - now.getSecs()) > MAXDIFFTXSTART) {
-                    char timestr[120];
-                    struct timeval t;
-                    t.tv_sec = now.getSecs();
-                    t.tv_usec = now.getUsecs();
-                    iperf_formattime(timestr, sizeof(timestr), t, (isEnhanced(mExtSettings) ? Milliseconds : Seconds),
-                                     isUTC(mExtSettings), YearThruSecTZ);
-                    printf(error_starttime_exceeds, mExtSettings->txstart_epoch.tv_sec,
-                           mExtSettings->txstart_epoch.tv_usec, timestr, MAXDIFFTXSTART);
-                    bail = true;
-                }
-            } else if (mExtSettings->txholdback_timer.tv_sec > MAXDIFFTXDELAY) {
-                printf(error_delaytime_exceeds, mExtSettings->txholdback_timer.tv_sec, MAXDIFFTXDELAY);
-                bail = true;
-            }
-        }
+	if (!isUDP(mExtSettings) && isTxHoldback(mExtSettings) && isTxStartTime(mExtSettings)) {
+	    fprintf(stderr,"ERROR: options of --txstart-time and --txdelay-time are mutually exclusive\n");
+	    bail = true;
+	} else if (isTxStartTime(mExtSettings) || isTxHoldback(mExtSettings)) {
+	    Timestamp now;
+	    if (isTxStartTime(mExtSettings)) {
+		if (mExtSettings->txstart_epoch.tv_sec < 0) {
+		    fprintf(stderr, "ERROR: --txstart-time must be a positive value\n");
+		    unsetTxStartTime(mExtSettings);
+		    bail = true;
+		} else if ((mExtSettings->txstart_epoch.tv_sec - now.getSecs()) > MAXDIFFTXSTART) {
+		    char timestr[120];
+		    struct timeval t;
+		    t.tv_sec = now.getSecs();
+		    t.tv_usec = now.getUsecs();
+		    iperf_formattime(timestr, sizeof(timestr), t, (isEnhanced(mExtSettings) ? Milliseconds : Seconds), isUTC(mExtSettings), YearThruSecTZ);
+		    printf(error_starttime_exceeds, mExtSettings->txstart_epoch.tv_sec, mExtSettings->txstart_epoch.tv_usec, \
+			  timestr, MAXDIFFTXSTART);
+		    bail = true;
+		}
+	    } else if (mExtSettings->txholdback_timer.tv_sec > MAXDIFFTXDELAY) {
+		printf(error_delaytime_exceeds, mExtSettings->txholdback_timer.tv_sec, MAXDIFFTXDELAY);
+		bail = true;
+	    }
+	}
+	if (isTripTime(mExtSettings)) {
+	    int minsize = static_cast<int> (isUDP(mExtSettings) ? (sizeof(struct UDP_datagram)) : (sizeof(struct TCP_burst_payload)));
+	    if (mExtSettings->mBufLen < minsize) {
+	        fprintf(stderr, "ERROR: payload (-l) size of %d too small for --trip-times, must be %d or greater\n", \
+			mExtSettings->mBufLen, minsize);
+		bail = true;
+	    }
+	}
+	if (isBounceBack(mExtSettings)) {
+	    if (static_cast<int> (mExtSettings->mBurstSize) > 0) {
+		fprintf(stderr, "WARN: options of --burst-size for bounce-back ignored, use -l sets size\n");
+	    }
+	    if (mExtSettings->mBounceBackBytes <= 0) {
+		if (isBuflenSet(mExtSettings)) {
+		    // Backward compatibility with older versions
+		    mExtSettings->mBounceBackBytes = mExtSettings->mBufLen;
+		} else {
+		    mExtSettings->mBounceBackBytes = kDefault_BBTCPReqLen;
+		}
+	    } else if (mExtSettings->mBounceBackBytes > mExtSettings->mBufLen) {
+		if (isBuflenSet(mExtSettings)) {
+		    mExtSettings->mBounceBackBytes = mExtSettings->mBufLen;
+		    fprintf(stderr, "WARN: bounceback request will use -l length and not --bounceback-request value\n");
+		} else {
+		    mExtSettings->mBufLen = mExtSettings->mBounceBackBytes;
+		}
+	    }
+	    if (mExtSettings->mBounceBackReplyBytes <= 0) {
+		mExtSettings->mBounceBackReplyBytes = mExtSettings->mBounceBackBytes;
+	    } else if (mExtSettings->mBounceBackReplyBytes > mExtSettings->mBufLen) {
+		if (isBuflenSet(mExtSettings)) {
+		    mExtSettings->mBounceBackReplyBytes = mExtSettings->mBufLen;
+		    fprintf(stderr, "WARN: bounceback reply will use -l length and not --bounceback-reply value\n");
+		} else {
+		    mExtSettings->mBufLen = mExtSettings->mBounceBackReplyBytes;
+		}
+	    }
+	    mExtSettings->mBurstSize = mExtSettings->mBufLen;
+#if HAVE_DECL_TCP_QUICKACK
+	    if (notcpbbquickack_cliset && isTcpQuickAck(mExtSettings)) {
+		fprintf(stderr, "ERROR: --tcp-quickack and --bounceback-no-quickack are mutually exclusive\n");
+		bail = true;
+	    }
+	    // be wary of double negatives here
+	    if (!notcpbbquickack_cliset) {
+		setTcpQuickAck(mExtSettings);
+	    }
+#endif
+	    // default bounceback period to 1 second
+	    if (!isPeriodicBurst(mExtSettings)) {
+		mExtSettings->mFPS = 1.0;
+		setPeriodicBurst(mExtSettings);
+		if (mExtSettings->mIntervalMode == kInterval_None) {
+		    mExtSettings->mIntervalMode = kInterval_Time;
+		    mExtSettings->mInterval = 1000000; // units is us
+		}
+	    } else if (mExtSettings->mFPS <= 1e-5) {
+		unsetPeriodicBurst(mExtSettings);
+	    }
+	    if (isPeriodicBurst(mExtSettings) && (mExtSettings->mBounceBackBurst == -1))  {
+		mExtSettings->mBounceBackBurst = 10;
+	    }
+	}
+#if HAVE_DECL_TCP_NOTSENT_LOWAT
+	if (!isUDP(mExtSettings)) {
+	    if (isTcpWriteTimes(mExtSettings) || isTripTime(mExtSettings)) {
+		if (isWritePrefetch(mExtSettings)) {
+		    if (mExtSettings->mWritePrefetch <= 0) {
+			unsetWritePrefetch(mExtSettings);
+		    }
+		} else {
+		    setEnhanced(mExtSettings);
+		}
+	    }
+	}
+#endif
+	if (isPeriodicBurst(mExtSettings)) {
+	    if (isIsochronous(mExtSettings)) {
+		fprintf(stderr, "ERROR: options of --burst-period and --isochronous cannot be applied together\n");
+		bail = true;
+	    } else if (isNearCongest(mExtSettings)) {
+		fprintf(stderr, "ERROR: options of --burst-period and --near-congestion cannot be applied together\n");
+		bail = true;
+	    }
+	    if (static_cast<int> (mExtSettings->mBurstSize) < mExtSettings->mBufLen) {
+		fprintf(stderr, "ERROR: option of --burst-size %d must be equal or larger to write length (-l) %d\n", mExtSettings->mBurstSize, mExtSettings->mBufLen);
+		bail = true;
+	    }
+	}
+	if ((mExtSettings->connect_retry_time > 0) && !mExtSettings->connect_retry_timer) {
+	    fprintf(stderr, "WARN: companion option of --connect-retry-timer not set - setting to default value of one second\n");
+	    mExtSettings->connect_retry_timer = 1000000; // 1 sec in units usecs
+	}
+	if ((mExtSettings->connect_retry_timer > 0) && (mExtSettings->connect_retry_time <= 0)) {
+	    fprintf(stderr, "WARN: companion option of --connect-retry-time not set - setting to default value of ten seconds\n");
+	    mExtSettings->connect_retry_time = 10;
+	}
+	if (isUDP(mExtSettings)) {
+	    if (isPeerVerDetect(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of -X or --peer-detect not supported with -u UDP\n");
+		bail = true;
+	    }
+	    if (isConnectOnly(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of --connect-only not supported with -u UDP\n");
+		bail = true;
+	    }
+	    if (isBounceBack(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of -X or --bounceback not supported with -u UDP\n");
+		bail = true;
+	    }
+	    if (isNearCongest(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of --near-congestion not supported with -u UDP\n");
+		bail = true;
+	    }
+	    if (isIPG(mExtSettings) && isBWSet(mExtSettings)) {
+		fprintf(stderr, "ERROR: options of --b and --ipg cannot be applied together\n");
+		bail = true;
+	    }
+	    if (mExtSettings->mBurstIPG < 0.0) {
+		fprintf(stderr, "ERROR: option --ipg must be a positive value\n");
+		bail = true;
+	    }
+	    if (mExtSettings->connect_retry_timer > 0) {
+		fprintf(stderr, "ERROR: option --connect-retries not supported with -u UDP\n");
+		bail = true;
+	    }
+	    if (isWritePrefetch(mExtSettings)) {
+		fprintf(stderr, "WARN: setting of option --tcp-write-prefetch is not supported with -u UDP\n");
+		unsetWritePrefetch(mExtSettings);
+	    }
+	    if (isTcpQuickAck(mExtSettings)) {
+		fprintf(stderr, "WARN: setting of option --tcp-quickack is not supported with -u UDP\n");
+		unsetWritePrefetch(mExtSettings);
+	    }
+	    {
+		double delay_target;
+		if (isIPG(mExtSettings)) {
+		    delay_target = ((mExtSettings->mBurstIPG > 0) ?  mExtSettings->mBurstIPG * 1e9 : 0);  // convert from seconds to nanoseconds
+		} else {
+		    // compute delay target in units of nanoseconds
+		    if (mExtSettings->mAppRateUnits == kRate_BW) {
+			// compute delay for bandwidth restriction, constrained to [0,max] seconds
+			delay_target = ((mExtSettings->mAppRate > 0) ? ((mExtSettings->mBufLen * 8e9) / mExtSettings->mAppRate) : 0);
+		    } else {
+			delay_target = ((mExtSettings->mAppRate > 0) ? (1e9 / mExtSettings->mAppRate) : 0);
+		    }
+		}
+		if (delay_target < 0  ||
+		    delay_target > MAXIPGSECS * 1e9) {
+		    fprintf(stderr, "ERROR: IPG delay target of %.1f secs too large (max value is %d secs)\n", (delay_target / 1e9), MAXIPGSECS);
+		    bail = true;
+		}
+	    }
+	    if (isTripTime(mExtSettings)) {
+		if (mExtSettings->mBufLen < MINTRIPTIMEPAYLOAD) {
+		    if (isReverse(mExtSettings) || isFullDuplex(mExtSettings) || (mExtSettings->mMode != kTest_Normal)) {
+			fprintf(stderr, "ERROR: payload (-l) size of %d too small for --trip-times, must be %d or greater\n", mExtSettings->mBufLen, MINTRIPTIMEPAYLOAD);
+			bail = true;
+		    } else {
+			setSmallTripTime(mExtSettings);
+		    }
+		}
+	    }
+	} else {
+	    if ((mExtSettings->mAppRate > 0) && isNearCongest(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of --near-congestion and -b rate limited are mutually exclusive\n");
+		bail = true;
+	    }
+	    if (isBWSet(mExtSettings) && !(mExtSettings->mAppRateUnits == kRate_PPS) \
+		&& ((mExtSettings->mAppRate / 8) < static_cast<uintmax_t>(mExtSettings->mBufLen))) {
+		fprintf(stderr, "ERROR: option -b and -l of %d are incompatible, consider setting -l to %d or lower\n", \
+			mExtSettings->mBufLen, static_cast<int>(mExtSettings->mAppRate / 8));
+		bail = true;
+	    }
+	    if (isIPG(mExtSettings)) {
+		fprintf(stderr, "ERROR: option --ipg requires -u UDP\n");
+		bail = true;
+	    }
+	    if (isNoUDPfin(mExtSettings)) {
+		fprintf(stderr, "ERROR: option --no-udp-fin requires -u UDP\n");
+		bail = true;
+	    }
+	    if (isTxHoldback(mExtSettings) && isConnectOnly(mExtSettings)) {
+		fprintf(stderr,"ERROR: Fail because --txdelay-time and --connect-only cannot be applied together\n");
+		bail = true;			;
+	    }
+	    if (mExtSettings->mAppRateUnits == kRate_PPS) {
+		fprintf(stderr, "ERROR: units of pps not supported with TCP\n");
+		bail = true;
+	    }
+	    if (!isUDP(mExtSettings) && isUDPL4S(mExtSettings) && (mExtSettings->mThreadMode == kMode_Client)) {
+		fprintf(stderr, "ERROR: UDP L4S not supported with TCP\n");
+		bail = true;
+	    }
+	    if (isJitterHistogram(mExtSettings)) {
+		fprintf(stderr, "ERROR: option of --jitter-histogram not supported with TCP\n");
+		bail = true;
+	    }
+	}
+	if (!isReverse(mExtSettings) && !isFullDuplex(mExtSettings) && isHistogram(mExtSettings)){
+	    setTcpWriteTimes(mExtSettings);
+	    mExtSettings->mHistBins = 100000; // 10 seconds wide
+	    mExtSettings->mHistBinsize = 100; // 100 usec bins
+	    mExtSettings->mHistUnits = 6;  // usecs 10 pow(x)
+	    mExtSettings->mHistci_lower = 5;
+	    mExtSettings->mHistci_upper = 95;
+	}
+	{
+	    int one_only = 0;
+	    if (isFullDuplex(mExtSettings))
+		one_only++;
+	    if (isReverse(mExtSettings))
+		one_only++;
+	    if (mExtSettings->mMode != kTest_Normal)
+		one_only++;
+	    if (one_only > 1) {
+		fprintf(stderr, "ERROR: options of --full-duplex, --reverse, -d and -r are mutually exclusive\n");
+		bail = true;
+	    }
+	}
+	if (isBWSet(mExtSettings) && isIsochronous(mExtSettings)) {
+	    fprintf(stderr, "ERROR: options of --b and --isochronous cannot be applied together\n");
+	    bail = true;
+	}
+    } else {
+	if (mExtSettings->mPortLast && (!(mExtSettings->mPortLast >= mExtSettings->mPort))) {
+            fprintf(stderr, "ERROR: invalid port range of %d-%d\n",mExtSettings->mPort, mExtSettings->mPortLast);
+	    bail = true;
+	}
+	if (isPermitKey(mExtSettings)) {
+	    if (mExtSettings->mPermitKey[0]=='\0')  {
+		generate_permit_key(mExtSettings);
+	    }
+	    if (mExtSettings->mListenerTimeout < 0) {
+		mExtSettings->mListenerTimeout = DEFAULT_PERMITKEY_LIFE;
+	    }
+	}
+	if ((mExtSettings->mWorkingLoadThreads > 0) || (!isWorkingLoadUp(mExtSettings) && isWorkingLoadDown(mExtSettings)) \
+	    || (isWorkingLoadUp(mExtSettings) && !isWorkingLoadDown(mExtSettings))) {
+	    fprintf(stderr, "ERROR: setting of --working-load options is not supported on the server, just use --working-load\n");
+	    bail = true;
+	}
+        if (isBounceBack(mExtSettings)) {
+            fprintf(stderr, "ERROR: setting of option --bounce-back is not supported on the server\n");
+	    bail = true;
+	}
         if (isTripTime(mExtSettings)) {
             int minsize = static_cast<int>(isUDP(mExtSettings) ? (sizeof(struct UDP_datagram))
                                                                : (sizeof(struct TCP_burst_payload)));
@@ -2682,16 +2916,16 @@ void Settings_GenerateListenerSettings(struct thread_Settings *client, struct th
             (*listener)->mLocalhost = new char[strlen(client->mLocalhost) + 1];
             strcpy((*listener)->mLocalhost, client->mLocalhost);
         }
-        if (client->mBufLen <= 0) {
-            if (isUDP((*listener))) {
-                (*listener)->mBufLen = kDefault_UDPRxBufLen;
-            } else {
-                (*listener)->mBufLen = kDefault_TCPBufLen;
-            }
-        } else {
-            (*listener)->mBufLen = client->mBufLen;
-        }
-        setReport((*listener));
+	if (client->mBufLen <= 0) {
+	    if (isUDP((*listener))) {
+		(*listener)->mBufLen = kDefault_UDPRxBufLen;
+	    } else {
+		(*listener)->mBufLen = kDefault_TCPBufLen;
+	    }
+	} else {
+	    (*listener)->mBufLen = client->mBufLen;
+	}
+	setReport((*listener));
     } else {
         *listener = NULL;
     }
@@ -2756,7 +2990,6 @@ void Settings_GenerateClientSettings(struct thread_Settings *server, struct thre
     uint32_t flags =
         isUDP(server) ? ntohl(*(uint32_t *)((char *)mBuf + sizeof(struct UDP_datagram))) : ntohl(*(uint32_t *)mBuf);
     uint16_t upperflags = 0;
-    uint16_t lowerflags = 0;
     thread_Settings *reversed_thread = NULL;
     *client = NULL;
     bool v1test = (flags & HEADER_VERSION1) && !(flags & HEADER_VERSION2);
@@ -2780,83 +3013,66 @@ void Settings_GenerateClientSettings(struct thread_Settings *server, struct thre
     }
     reversed_thread->mThreadMode = kMode_Client;
     if (isUDP(reversed_thread)) {
-        int new_size = 0;  // test for a reverse tx that needs a smaller mBufLen
-        if (isIPV6(reversed_thread) && (kDefault_UDPTxBufLenV6 < reversed_thread->mBufLen)) {
-            new_size = kDefault_UDPTxBufLenV6;
-        } else if (!isIPV6(reversed_thread) && (kDefault_UDPTxBufLen < reversed_thread->mBufLen)) {
-            new_size = kDefault_UDPTxBufLen;
-        }
-        if (new_size) {
-            Settings_Resize_mBuf(reversed_thread, new_size);
-        }
+	int new_size = 0; // test for a reverse tx that needs a smaller mBufLen
+	if (isIPV6(reversed_thread) && (kDefault_UDPTxBufLenV6 < reversed_thread->mBufLen)) {
+	    new_size = kDefault_UDPTxBufLenV6;
+	} else if (!isIPV6(reversed_thread) && (kDefault_UDPTxBufLen < reversed_thread->mBufLen)) {
+	    new_size = kDefault_UDPTxBufLen;
+	}
+	if (new_size) {
+	    Settings_Resize_mBuf(reversed_thread,new_size);
+	}
     }
-    if (isUDP(server)) {  // UDP test information passed in every packet per
-                          // being stateless
-        struct client_udp_testhdr *hdr = static_cast<struct client_udp_testhdr *>(mBuf);
-        Settings_ReadClientSettingsV1(&reversed_thread, &hdr->base);
-        if (isFullDuplex(server) || v1test) {
-            server->mAmount = reversed_thread->mAmount + (SLOPSECS * 100);
-        }
-        if (v1test) {
-            setServerReverse(reversed_thread);
-            if (flags & RUN_NOW) {
-                reversed_thread->mMode = kTest_DualTest;
-            } else {
-                reversed_thread->mMode = kTest_TradeOff;
-            }
-        }
-        if (flags & HEADER_EXTEND) {
-            reversed_thread->mAppRate = ntohl(hdr->extend.lRate);
+    if (isUDP(server)) { // UDP test information passed in every packet per being stateless
+	struct client_udp_testhdr *hdr = static_cast<struct client_udp_testhdr *>(mBuf);
+	Settings_ReadClientSettingsV1(&reversed_thread, &hdr->base);
+	if (isFullDuplex(server) || v1test) {
+	    server->mAmount = reversed_thread->mAmount + (SLOPSECS * 100);
+	}
+	if (v1test) {
+	    setServerReverse(reversed_thread);
+	    if (flags & RUN_NOW) {
+		reversed_thread->mMode = kTest_DualTest;
+	    } else {
+		reversed_thread->mMode = kTest_TradeOff;
+	    }
+	}
+	if (flags & HEADER_EXTEND) {
+	    reversed_thread->mAppRate = ntohl(hdr->extend.lRate);
 #ifdef HAVE_INT64_T
             reversed_thread->mAppRate |= (static_cast<uint64_t>(ntohl(hdr->extend.uRate) >> 8) << 32);
 #endif
-            upperflags = ntohs(hdr->extend.upperflags);
-            if (upperflags & HEADER_NOUDPFIN) {
-                setNoUDPfin(reversed_thread);
-            }
-            if ((upperflags & HEADER_UNITS_PPS) == HEADER_UNITS_PPS) {
-                reversed_thread->mAppRateUnits = kRate_PPS;
-            } else {
-                reversed_thread->mAppRateUnits = kRate_BW;
-            }
-            reversed_thread->mTOS = ntohs(hdr->extend.tos);
-            if (isIsochronous(server)) {
-                Settings_ReadClientSettingsIsoch(&reversed_thread, &hdr->isoch_settings);
-            }
-            if (upperflags & HEADER_FQRATESET) {
-                setFQPacing(reversed_thread);
-                reversed_thread->mFQPacingRate = ntohl(hdr->start_fq.fqratel);
+	    upperflags = ntohs(hdr->extend.upperflags);
+	    if (upperflags & HEADER_NOUDPFIN) {
+		setNoUDPfin(reversed_thread);
+	    }
+	    if ((upperflags & HEADER_UNITS_PPS) == HEADER_UNITS_PPS) {
+		reversed_thread->mAppRateUnits = kRate_PPS;
+	    } else {
+		reversed_thread->mAppRateUnits = kRate_BW;
+	    }
+	    reversed_thread->mTOS = ntohs(hdr->extend.tos);
+	    if (isIsochronous(server)) {
+		Settings_ReadClientSettingsIsoch(&reversed_thread, &hdr->isoch_settings);
+	    }
+	    if (upperflags & HEADER_FQRATESET) {
+		setFQPacing(reversed_thread);
+		reversed_thread->mFQPacingRate = ntohl(hdr->start_fq.fqratel);
 #ifdef HAVE_INT64_T
-                reversed_thread->mFQPacingRate |= (static_cast<uint64_t>(ntohl(hdr->start_fq.fqrateu)) << 32);
+		reversed_thread->mFQPacingRate |= (static_cast<uint64_t>(ntohl(hdr->start_fq.fqrateu)) << 32);
 #endif
-            }
-            lowerflags = ntohs(hdr->extend.lowerflags);
-            if ((lowerflags & HEADER_UDPL4S) == HEADER_UDPL4S) {
-                setUDPL4S(reversed_thread);
-            }
-        }
-    } else {  // tcp first payload
-        struct client_tcp_testhdr *hdr = static_cast<struct client_tcp_testhdr *>(mBuf);
-        Settings_ReadClientSettingsV1(&reversed_thread, &hdr->base);
-
-        if (isFullDuplex(server) || v1test) {
-            server->mAmount = reversed_thread->mAmount + (SLOPSECS * 100);
-        }
-        if (v1test) {
-            setServerReverse(reversed_thread);
-            if (flags & RUN_NOW) {
-                reversed_thread->mMode = kTest_DualTest;
-            } else {
-                reversed_thread->mMode = kTest_TradeOff;
-            }
-        }
-        if (flags & HEADER_EXTEND) {
-            reversed_thread->mAppRate = ntohl(hdr->extend.lRate);
-#ifdef HAVE_INT64_T
-            reversed_thread->mAppRate |= (static_cast<uint64_t>(ntohl(hdr->extend.uRate) >> 8) << 32);
-#endif
-            upperflags = ntohs(hdr->extend.upperflags);
-            reversed_thread->mTOS = ntohs(hdr->extend.tos);
+	    }
+	    upperflags = ntohs(hdr->extend.upperflags);
+	    if ((upperflags & HEADER_UDPL4S) == HEADER_UDPL4S) {
+		setUDPL4S(reversed_thread);
+		if (reversed_thread->mAppRate == 0) {
+		    reversed_thread->mAppRate = PRAGUE_MAXRATE;
+		}
+	    }
+	}
+    } else { //tcp first payload
+	struct client_tcp_testhdr *hdr = static_cast<struct client_tcp_testhdr *>(mBuf);
+	Settings_ReadClientSettingsV1(&reversed_thread, &hdr->base);
 
             if (isIsochronous(server)) {
                 Settings_ReadClientSettingsIsoch(&reversed_thread, &hdr->isoch_settings);
@@ -3019,62 +3235,61 @@ int Settings_GenerateClientHdr(struct thread_Settings *client, void *testhdr, st
 #ifdef HAVE_INT64_T
             hdr->extend.uRate = htonl(((uint32_t)(bw >> 32)) << 8);
 #endif
-        } else {
-            hdr->extend.lRate = htonl(kDefault_UDPRate);
-            hdr->extend.uRate = 0x0;
-        }
-        len += sizeof(struct client_hdrext);
-        len += Settings_GenerateClientHdrV1(client, &hdr->base, &flags);
-        /*
-         * set the default offset where underlying "inline" subsystems can write
-         * into the udp payload
-         */
-        if (isL2LengthCheck(client)) {
-            flags |= HEADER_UDPTESTS;
-            if (isL2LengthCheck(client)) {
-                upperflags |= HEADER_L2LENCHECK;
-                if (isIPV6(client)) upperflags |= HEADER_L2ETHPIPV6;
-            }
-        }
-        if (isIsochronous(client)) {
-            flags |= (HEADER_UDPTESTS | HEADER_EXTEND);
-            upperflags |= HEADER_ISOCH;
-            if (isFullDuplex(client) || isReverse(client)) {
-                upperflags |= HEADER_ISOCH_SETTINGS;
-                hdr->isoch_settings.FPSl = htonl((long)(client->mFPS));
-                hdr->isoch_settings.FPSu = htonl((long)((client->mFPS - (long)(client->mFPS)) * rMillion));
-                hdr->isoch_settings.Meanl = htonl((long)(client->mMean));
-                hdr->isoch_settings.Meanu = htonl((long)(((client->mMean) - (long)(client->mMean)) * rMillion));
-                hdr->isoch_settings.Variancel = htonl((long)(client->mVariance));
-                hdr->isoch_settings.Varianceu =
-                    htonl((long)((client->mVariance - (long)(client->mVariance)) * rMillion));
-                hdr->isoch_settings.BurstIPGl = htonl((long)(client->mBurstIPG));
-                hdr->isoch_settings.BurstIPGu =
-                    htonl((long)((client->mBurstIPG - (long)(client->mBurstIPG)) * rMillion));
-                len += sizeof(struct client_hdrext_isoch_settings);
-            }
-        }
-        if (isUDPL4S(client)) {
-            flags |= (HEADER_UDPTESTS | HEADER_EXTEND);
-            upperflags |= HEADER_UDPL4S;
-        }
-        if (isReverse(client) || isFullDuplex(client)) {
-            flags |= (HEADER_UDPTESTS | HEADER_VERSION2);
-        }
-        if (isNoUDPfin(client)) {
-            flags |= (HEADER_UDPTESTS | HEADER_EXTEND);
-            upperflags |= HEADER_NOUDPFIN;
-        }
-        if (isTripTime(client) || isFQPacing(client) || isTxStartTime(client)) {
-            flags |= HEADER_UDPTESTS;
-            if (isTripTime(client) || isTxStartTime(client)) {
-                hdr->start_fq.start_tv_sec = htonl(startTime.tv_sec);
-                hdr->start_fq.start_tv_usec = htonl(startTime.tv_usec);
-                if (isTripTime(client)) upperflags |= HEADER_TRIPTIME;
-            }
-            if (isFQPacing(client)) {
-                upperflags |= HEADER_FQRATESET;
-                hdr->start_fq.fqratel = htonl((uint32_t)client->mFQPacingRate);
+	} else {
+	    hdr->extend.lRate = (isUDPL4S(client) ? 0 : htonl(kDefault_UDPRate));
+	    hdr->extend.uRate = 0x0;
+	}
+	len += sizeof(struct client_hdrext);
+	len += Settings_GenerateClientHdrV1(client, &hdr->base, &flags);
+	/*
+	 * set the default offset where underlying "inline" subsystems can write into the udp payload
+	 */
+	if (isL2LengthCheck(client)) {
+	    flags |= HEADER_UDPTESTS;
+	    if (isL2LengthCheck(client)) {
+		upperflags |= HEADER_L2LENCHECK;
+		if (isIPV6(client))
+		    upperflags |= HEADER_L2ETHPIPV6;
+	    }
+	}
+	if (isIsochronous(client)) {
+	    flags |= (HEADER_UDPTESTS | HEADER_EXTEND) ;
+	    upperflags |= HEADER_ISOCH;
+	    if (isFullDuplex(client) || isReverse(client)) {
+		upperflags |= HEADER_ISOCH_SETTINGS;
+		hdr->isoch_settings.FPSl = htonl((long)(client->mFPS));
+		hdr->isoch_settings.FPSu = htonl((long)((client->mFPS - (long)(client->mFPS)) * rMillion));
+		hdr->isoch_settings.Meanl = htonl((long)(client->mMean));
+		hdr->isoch_settings.Meanu = htonl((long)(((client->mMean) - (long)(client->mMean)) * rMillion));
+		hdr->isoch_settings.Variancel = htonl((long)(client->mVariance));
+		hdr->isoch_settings.Varianceu = htonl((long)((client->mVariance - (long)(client->mVariance)) * rMillion));
+		hdr->isoch_settings.BurstIPGl = htonl((long)(client->mBurstIPG));
+		hdr->isoch_settings.BurstIPGu = htonl((long)((client->mBurstIPG - (long)(client->mBurstIPG)) * rMillion));
+		len += sizeof(struct client_hdrext_isoch_settings);
+	    }
+	}
+	if (isUDPL4S(client)) {
+	    flags |= (HEADER_UDPTESTS | HEADER_EXTEND);
+	    upperflags |= HEADER_UDPL4S;
+	}
+	if (isReverse(client) || isFullDuplex(client)) {
+	    flags |= (HEADER_UDPTESTS | HEADER_VERSION2);
+	}
+	if (isNoUDPfin(client)) {
+	    flags |= (HEADER_UDPTESTS | HEADER_EXTEND);
+	    upperflags |= HEADER_NOUDPFIN;
+	}
+	if (isTripTime(client) || isFQPacing(client) || isTxStartTime(client)) {
+	    flags |= HEADER_UDPTESTS;
+	    if (isTripTime(client) || isTxStartTime(client)) {
+		hdr->start_fq.start_tv_sec = htonl(startTime.tv_sec);
+		hdr->start_fq.start_tv_usec = htonl(startTime.tv_usec);
+		if (isTripTime(client))
+		    upperflags |= HEADER_TRIPTIME;
+	    }
+	    if (isFQPacing(client)) {
+		upperflags |= HEADER_FQRATESET;
+		hdr->start_fq.fqratel = htonl((uint32_t) client->mFQPacingRate);
 #ifdef HAVE_INT64_T
                 hdr->start_fq.fqrateu = htonl((uint32_t)(client->mFQPacingRate >> 32));
 #endif

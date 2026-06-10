@@ -1805,63 +1805,45 @@ void Client::RunUDPL4S() {
             mBuf_UDP->seqno_ts.tv_sec = htonl(reportstruct->packetTime.tv_sec);
             mBuf_UDP->seqno_ts.tv_usec = htonl(reportstruct->packetTime.tv_usec);
 
-            reportstruct->err_readwrite = WriteSuccess;
-            reportstruct->emptyreport = false;
+	    reportstruct->err_readwrite = WriteSuccess;
+	    reportstruct->emptyreport = false;
+	    reportstruct->ce_count = l4s_pacer.Get_CECount();
 
-            struct msghdr msg;
-            struct iovec iov[1];
-            unsigned char cmsg[CMSG_SPACE(sizeof(int))];
-            struct cmsghdr *cmsgptr = NULL;
-
-            memset(&iov, 0, sizeof(iov));
-            memset(&cmsg, 0, sizeof(cmsg));
-            memset(&msg, 0, sizeof(struct msghdr));
-
-            iov[0].iov_base = mSettings->mBuf;
-            iov[0].iov_len = packet_size;
-            msg.msg_iov = iov;
-            msg.msg_iovlen = 1;
-            msg.msg_control = cmsg;
-            msg.msg_controllen = sizeof(cmsg);
-            cmsgptr = CMSG_FIRSTHDR(&msg);
-            cmsgptr->cmsg_level = IPPROTO_IP;
-            cmsgptr->cmsg_type = IP_TOS;
-            cmsgptr->cmsg_len = CMSG_LEN(sizeof(u_char));
-            u_char tos = ((mSettings->mTOS & 0xFC) | new_ecn);
-            memcpy(CMSG_DATA(cmsgptr), (u_char *)&tos, sizeof(u_char));
-            msg.msg_controllen = CMSG_SPACE(sizeof(u_char));
-            int currLen = sendmsg(mySocket, &msg, 0);
-            if (currLen <= 0) {
-                reportstruct->emptyreport = true;
-                if (currLen == 0) {
-                    reportstruct->err_readwrite = WriteTimeo;
-                } else {
-                    if (FATALUDPWRITERR(errno)) {
-                        reportstruct->err_readwrite = WriteErrFatal;
-                        WARN_errno(1, "l4s write fatal");
-                        currLen = 0;
-                        break;
-                    } else {
-                        // WARN_errno(1, "write n");
-                        currLen = 0;
-                        reportstruct->err_readwrite = WriteErrAccount;
-                    }
-                }
-            } else {
-                inburst++;
-                inflight++;
-                seqnr++;
-                // report packets
-                reportstruct->packetLen = static_cast<unsigned long>(currLen);
-                reportstruct->prevPacketTime = myReport->info.ts.prevpacketTime;
-                myReportPacket();
-                if (!reportstruct->emptyreport) {
-                    reportstruct->packetID++;
-                    myReport->info.ts.prevpacketTime = reportstruct->packetTime;
-                }
-            }
-        }
-        if (startSend != 0) {
+	    u_char tos = ((mSettings->mTOS & 0xFC) | new_ecn);
+	    int currLen = (!isSendDelay(mSettings) ? \
+			   writemsg_tos(mySocket, mSettings->mBuf, packet_size, tos) : \
+			   writemsg_delay_tos(mySocket, mSettings->mBuf,  packet_size, (uint64_t) (mSettings->mSendDelay * 1e6), tos));
+	    if (currLen <= 0) {
+		reportstruct->emptyreport = true;
+		if (currLen == 0) {
+		    reportstruct->err_readwrite = WriteTimeo;
+		} else {
+		    if (FATALUDPWRITERR(errno)) {
+			reportstruct->err_readwrite = WriteErrFatal;
+			WARN_errno(1, "l4s write fatal");
+			currLen = 0;
+			break;
+		    } else {
+			//WARN_errno(1, "write n");
+			currLen = 0;
+			reportstruct->err_readwrite = WriteErrAccount;
+		    }
+		}
+	    } else {
+		inburst++;
+		inflight++;
+		seqnr++;
+		// report packets
+		reportstruct->packetLen = static_cast<unsigned long>(currLen);
+		reportstruct->prevPacketTime = myReport->info.ts.prevpacketTime;
+		if (!reportstruct->emptyreport) {
+		    reportstruct->packetID++;
+		    myReport->info.ts.prevpacketTime = reportstruct->packetTime;
+		}
+	    }
+	    myReportPacket();
+	}
+	if (startSend != 0) {
             if (compRecv + packet_size * inburst * 1000000 / pacing_rate <= 0)
                 nextSend = time_tp(startSend + 1);
             else

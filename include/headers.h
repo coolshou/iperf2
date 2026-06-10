@@ -113,7 +113,16 @@ typedef bool _Bool;
 #define IPV6HDRLEN 40
 #define UDPHDRLEN 8
 
-#if ((defined HAVE_SSM_MULTICAST) || (defined HAVE_DECL_SO_BINDTODEVICE)) && (defined HAVE_NET_IF_H)
+// v4: 1470 bytes UDP payload will fill one and only one ethernet datagram (IPv4 overhead is 20 bytes)
+#define  kDefault_UDPTxBufLen 1470
+// v6: 1450 bytes UDP payload will fill one and only one ethernet datagram (IPv6 overhead is 40 bytes)
+#define  kDefault_UDPTxBufLenV6 1450
+#define  kDefault_UDPRxBufLen 128 * 1024 // 128 Kbytes, ok for UDP reads (actual size is set by the sender and part of the read)
+#define  IPV4HDRLEN 20
+#define  IPV6HDRLEN 40
+#define  UDPHDRLEN  8
+
+#if ((defined HAVE_SSM_MULTICAST) || (defined HAVE_DECL_SO_BINDTODEVICE))  && (defined HAVE_NET_IF_H)
 #include <net/if.h>
 #endif
 #ifdef HAVE_SYS_IOCTL_H

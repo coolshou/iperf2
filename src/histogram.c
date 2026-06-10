@@ -112,13 +112,17 @@ void histogram_delete(struct histogram *h) {
 #ifdef HAVE_THREAD_DEBUG
     thread_debug("histo delete %p", (void *)h);
 #endif
-    if (h) {
-        if (h->prev) histogram_delete(h->prev);
-        if (h->mybins) free(h->mybins);
-        if (h->myname) free(h->myname);
-        if (h->outbuf) free(h->outbuf);
-        free(h);
-    }
+  if (h) {
+    if (h->prev)
+	histogram_delete(h->prev);
+    if (h->mybins)
+	free(h->mybins);
+    if (h->myname)
+	free(h->myname);
+    if (h->outbuf)
+	free(h->outbuf);
+    free(h);
+  }
 }
 
 // value is units seconds
@@ -145,14 +149,15 @@ int histogram_insert(struct histogram *h, float value, struct timeval *ts) {
         }
     }
     if (bin < 0) {
-        h->cntloweroutofbounds++;
-        return (-1);
-    } else if (bin >= (int)h->bincount) {
-        h->cntupperoutofbounds++;
-        return (-2);
-    } else {
-        h->mybins[bin]++;
-        return (h->mybins[bin]);
+	h->cntloweroutofbounds++;
+	return(-1);
+    } else if (bin >= (int) h->bincount) {
+	h->cntupperoutofbounds++;
+	return(-2);
+    }
+    else {
+	h->mybins[bin]++;
+	return(h->mybins[bin]);
     }
 }
 
@@ -196,10 +201,9 @@ void histogram_print(struct histogram *h, double start, double end) {
         histogram_clear(h->prev);
     }
     if (!h->prev) {
-        h->prev = histogram_init(h->bincount, h->binwidth, h->offset, h->units, h->ci_lower, h->ci_upper, h->id,
-                                 h->myname, h->Omit);
-        if (!h->prev)
-            return;
+	h->prev = histogram_init(h->bincount, h->binwidth, h->offset, h->units, h->ci_lower, h->ci_upper, h->id, h->myname, h->Omit);
+	if (!h->prev)
+	  return;
     }
     int n = 0, ix, delta, lowerci, upperci, outliercnt, fence_lower, fence_upper, upper3stdev;
     int running = 0;
@@ -251,9 +255,11 @@ void histogram_print(struct histogram *h, double start, double end) {
         }
     }
     if (n > 0 && h->outbuf[n-1] == ',')
-        h->outbuf[n-1] = '\0';
-    if (!upperci) upperci = h->bincount;
-    if (!upper3stdev) upper3stdev = h->bincount;
+	h->outbuf[n-1] = '\0';
+    if (!upperci)
+       upperci=h->bincount;
+    if (!upper3stdev)
+       upper3stdev=h->bincount;
     if (h->ci_upper > 99.7)
         fprintf(stdout, "%s (%.2f/99.7/%.2f/%%=%d/%d/%d,Outliers=%d,obl/obu=%d/%d)", h->outbuf, h->ci_lower,
                 h->ci_upper, lowerci, upper3stdev, upperci, outliercnt, oob_l, oob_u);

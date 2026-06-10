@@ -123,8 +123,8 @@ static void __gettimestamp(char *timestr) {
         strftime(timestr, 200, "%T", t);
 #endif
         // strftime(buf, len, "%F %T", &t);
-        snprintf(&timestr[strlen(timestr)], 200 - strlen(timestr), ".%09ld", t1.tv_nsec);
-        timestr[199] = '\0';
+	snprintf(&timestr[strlen(timestr)], 200 - strlen(timestr), ".%09ld", t1.tv_nsec);
+        timestr[199]='\0';
     } else {
         *timestr = '\0';
     }
@@ -408,9 +408,9 @@ thread_run_wrapper(void *paramPtr) {
     // guaranteeing visibility of the thread_sNum decrement above on
     // weak-memory-order architectures (e.g. ARM).
     if (signal_on_exit) {
-        Condition_Lock(ReportCond);
-        Condition_Signal(&ReportCond);
-        Condition_Unlock(ReportCond);
+	Condition_Lock(ReportCond);
+	Condition_Signal(&ReportCond);
+	Condition_Unlock(ReportCond);
 #if HAVE_THREAD_DEBUG
         thread_debug("Signal sent to reporter thread");
 #endif

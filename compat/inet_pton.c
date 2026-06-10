@@ -106,7 +106,8 @@ int inet_pton4(const char *src, unsigned char *dst) {
  */
 #if HAVE_IPV6
 int inet_pton6(const char *src, unsigned char *dst) {
-    static const char xdigits_l[] = "0123456789abcdef", xdigits_u[] = "0123456789ABCDEF";
+    static const char xdigits_l[] = "0123456789abcdef",
+    xdigits_u[] = "0123456789ABCDEF";
     unsigned char tmp[NS_IN6ADDRSZ], *tp, *endp, *colonp;
     const char *xdigits, *curtok;
     int ch, saw_xdigit;

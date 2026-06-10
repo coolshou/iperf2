@@ -286,18 +286,19 @@ void SetSocketOptions(struct thread_Settings *inSettings) {
             WARN_errno(rc == SOCKET_ERROR, "setsockopt TCP_NOTSENT_LOWAT");
         }
 #endif
-        if (isSendDelay(inSettings)) {
-            if (!isUDP(inSettings)) {
+    }
+
+    if (isSendDelay(inSettings)) {
+	if (!isUDP(inSettings)) {
 #if HAVE_DECL_TCP_TX_DELAY
-                // convert to usecs
-                SetSocketTcpTxDelay(inSettings, static_cast<int>(round(inSettings->mSendDelay * 1000)));
+	    // convert to usecs
+	    SetSocketTcpTxDelay(inSettings, static_cast<int>(round(inSettings->mSendDelay * 1000)));
 #endif
-            } else {
+	} else {
 #if HAVE_DECL_TCP_TX_DELAY
-                SetSocketTxTime(inSettings);
+	    SetSocketTxTime(inSettings);
 #endif
-            }
-        }
+	}
     }
 
 #if HAVE_DECL_SO_MAX_PACING_RATE
@@ -458,14 +459,14 @@ void SetSocketTxTime(struct thread_Settings *mSettings) {
     /* Configure for CLOCK_MONOTONIC with error reporting */
     txtime_cfg.clockid = CLOCK_MONOTONIC;
     txtime_cfg.flags = 0;
-    /*        txtime_cfg.flags = SOF_TIMESTAMPING_OPT_ID; */
+/*        txtime_cfg.flags = SOF_TIMESTAMPING_OPT_ID; */
     if (setsockopt(mSettings->mSock, SOL_SOCKET, SO_TXTIME, &txtime_cfg, sizeof(txtime_cfg)) < 0) {
-        WARN_errno(1, "Failed to configure SO_TXTIME");
+	WARN_errno(1, "Failed to configure SO_TXTIME");
     }
 #endif
 }
 
-void sol_bindtodevice(struct thread_Settings *inSettings) {
+void sol_bindtodevice (struct thread_Settings *inSettings) {
     char *device = (inSettings->mThreadMode == kMode_Client) ? inSettings->mIfrnametx : inSettings->mIfrname;
     if (device) {
 #if (HAVE_DECL_SO_BINDTODEVICE)

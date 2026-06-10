@@ -668,65 +668,64 @@ inline bool reporter_process_report(struct ReportHeader *reporthdr) {
     assert(reporthdr != NULL);
     bool done = true;
     switch (reporthdr->type) {
-        case DATA_REPORT:
-            done = reporter_process_transfer_report((struct ReporterData *)reporthdr->this_report);
-            if (done) {
-                struct ReporterData *tmp = (struct ReporterData *)reporthdr->this_report;
-                struct PacketRing *pr = tmp->packetring;
-#ifdef HAVE_THREAD_DEBUG
-                struct ReporterData *report = (struct ReporterData *)reporthdr->this_report;
-                thread_debug("Reporter thread signal traffic thread %p %p", (void *)report,
-                             (void *)report->packetring->awake_producer);
+    case DATA_REPORT:
+	done = reporter_process_transfer_report((struct ReporterData *)reporthdr->this_report);
+	if (done) {
+	    struct ReporterData *tmp = (struct ReporterData *)reporthdr->this_report;
+	    struct PacketRing *pr = tmp->packetring;
+# ifdef HAVE_THREAD_DEBUG
+	    struct ReporterData *report = (struct ReporterData *) reporthdr->this_report;
+	    thread_debug( "Reporter thread signal traffic thread %p %p", (void *)report, (void *) report->packetring->awake_producer);
 #endif
-                // Data Reports are special because the traffic thread needs to
-                // free them, just signal. Hold the mutex when writing consumerdone
-                // so the store is ordered against the traffic thread's mutex_lock
-                // on weak-memory-order architectures (e.g. ARM).
-                Condition_Lock((*pr->awake_producer));
-                pr->consumerdone = true;
-                Condition_Signal(pr->awake_producer);
-                Condition_Unlock((*pr->awake_producer));
-            }
-            break;
-        case CONNECTION_REPORT: {
-            struct ConnectionInfo *creport = (struct ConnectionInfo *)reporthdr->this_report;
-            assert(creport != NULL);
-            if (!isCompat(creport->common) && (creport->common->ThreadMode == kMode_Client) && myConnectionReport) {
-                // Clients' connect times will be inputs to the overall connect
-                // stats
-                if (creport->tcpinitstats.connecttime > 0.0) {
-                    reporter_update_mmm(&myConnectionReport->connect_times, creport->tcpinitstats.connecttime);
-                } else {
-                    myConnectionReport->connect_times.err++;
-                }
-            }
-            reporter_print_connection_report(creport);
-            FreeReport(reporthdr);
-        } break;
-        case SETTINGS_REPORT:
-            reporter_print_settings_report((struct ReportSettings *)reporthdr->this_report);
-            FreeReport(reporthdr);
-            break;
-        case SERVER_RELAY_REPORT:
-            reporter_print_server_relay_report((struct ServerRelay *)reporthdr->this_report);
-            FreeReport(reporthdr);
-            break;
-        case STRING_REPORT:
-            if (reporthdr->this_report) {
-                printf("%s\n", (char *)reporthdr->this_report);
-                free((char *)reporthdr->this_report);
-            }
-            break;
-        case ERROR_REPORT:
-            if (reporthdr->this_report) {
-                fprintf(stderr, "%s\n", (char *)reporthdr->this_report);
-                free((char *)reporthdr->this_report);
-            }
-            break;
-        default:
-            fprintf(stderr, "Invalid report type in process report %p\n", reporthdr->this_report);
-            assert(0);
-            break;
+	    // Data Reports are special because the traffic thread needs to free them, just signal.
+	    // Hold the mutex when writing consumerdone so the store is ordered against the traffic
+	    // thread's mutex_lock on weak-memory-order architectures (e.g. ARM).
+	    Condition_Lock((*pr->awake_producer));
+	    pr->consumerdone = true;
+	    Condition_Signal(pr->awake_producer);
+	    Condition_Unlock((*pr->awake_producer));
+	}
+	break;
+    case CONNECTION_REPORT:
+    {
+	struct ConnectionInfo *creport = (struct ConnectionInfo *)reporthdr->this_report;
+	assert(creport!=NULL);
+	if (!isCompat(creport->common) && (creport->common->ThreadMode == kMode_Client) && myConnectionReport) {
+	    // Clients' connect times will be inputs to the overall connect stats
+	    if (creport->tcpinitstats.connecttime > 0.0) {
+		reporter_update_mmm(&myConnectionReport->connect_times, creport->tcpinitstats.connecttime);
+	    } else {
+		myConnectionReport->connect_times.err++;
+	    }
+	}
+	reporter_print_connection_report(creport);
+	FreeReport(reporthdr);
+    }
+	break;
+    case SETTINGS_REPORT:
+	reporter_print_settings_report((struct ReportSettings *)reporthdr->this_report);
+	FreeReport(reporthdr);
+	break;
+    case SERVER_RELAY_REPORT:
+	reporter_print_server_relay_report((struct ServerRelay *)reporthdr->this_report);
+	FreeReport(reporthdr);
+	break;
+    case STRING_REPORT:
+        if (reporthdr->this_report) {
+	    printf("%s\n", (char *)reporthdr->this_report);
+	    free((char *)reporthdr->this_report);
+	}
+	break;
+    case ERROR_REPORT:
+        if (reporthdr->this_report) {
+	    fprintf(stderr, "%s\n", (char *)reporthdr->this_report);
+	    free((char *)reporthdr->this_report);
+	}
+	break;
+    default:
+	fprintf(stderr,"Invalid report type in process report %p\n", reporthdr->this_report);
+	assert(0);
+	break;
     }
 #ifdef HAVE_THREAD_DEBUG
         // thread_debug("Processed report %p type=%d", (void *)reporthdr,
@@ -1050,8 +1049,19 @@ void reporter_handle_packet_client(struct ReporterData *data, struct ReportStruc
     }
 
     if (isUDP(stats->common)) {
-        stats->PacketID = packet->packetID;
-        reporter_compute_packet_pps(stats, packet);
+	stats->PacketID = packet->packetID;
+	if (packet->ce_count > 0) {
+	    stats->total.CE.current += packet->ce_count;
+	    if (stats->ce_state == OFF) {
+		stats->ce_state = ON;
+		stats->startTimeCE = packet->packetTime;
+	    }
+	} else if (stats->ce_state == ON) {
+	    stats->ce_state = OFF;
+	    reporter_update_mmm(&stats->CE_Duration.current, (1000 * TimeDifference(packet->packetTime, stats->startTimeCE)));
+	    reporter_update_mmm(&stats->CE_Duration.total, (1000 * TimeDifference(packet->packetTime, stats->startTimeCE)));
+	}
+	reporter_compute_packet_pps(stats, packet);
     }
 }
 
@@ -1162,47 +1172,48 @@ inline void reporter_handle_packet_server_udp(struct ReporterData *data, struct 
     } else if (!packet->emptyreport && (packet->packetID > 0)) {
         bool ooo_packet = false;
 
-        // packet loss occured if the datagram numbers aren't sequential
-        if (packet->packetID != stats->PacketID + 1) {
-            if (packet->packetID < stats->PacketID + 1) {
-                stats->total.OutofOrder.current++;
-                ooo_packet = true;
-            } else {
-                stats->total.Lost.current += packet->packetID - stats->PacketID - 1;
-            }
-        }
-        // never decrease datagramID (e.g. if we get an out-of-order packet)
-        if (packet->packetID > stats->PacketID) {
-            stats->PacketID = packet->packetID;
-        }
-        // These are valid packets that need standard iperf accounting
-        // Do L2 accounting first (if needed)
-        if (packet->l2errors && (stats->total.Datagrams.current > L2DROPFILTERCOUNTER)) {
-            stats->l2counts.cnt++;
-            stats->l2counts.tot_cnt++;
-            if (packet->l2errors & L2UNKNOWN) {
-                stats->l2counts.unknown++;
-                stats->l2counts.tot_unknown++;
-            }
-            if (packet->l2errors & L2LENERR) {
-                stats->l2counts.lengtherr++;
-                stats->l2counts.tot_lengtherr++;
-            }
-            if (packet->l2errors & L2CSUMERR) {
-                stats->l2counts.udpcsumerr++;
-                stats->l2counts.tot_udpcsumerr++;
-            }
-        }
-        if (packet->err_readwrite == ReadErrLen) {
-            stats->sock_callstats.read.ReadErrLenCnt.current++;
-        }
-        if (!ooo_packet &&
-            ((packet->err_readwrite == ReadSuccess) ||
-             ((packet->err_readwrite == ReadErrLen) && (packet->packetLen >= sizeof(struct UDP_datagram))))) {
-            reporter_handle_packet_oneway_transit(stats, packet);
-        }
-        stats->total.Bytes.current += packet->packetLen;
-        reporter_compute_packet_pps(stats, packet);
+	// packet loss occured if the datagram numbers aren't sequential
+	if (packet->packetID != stats->PacketID + 1) {
+	    if (packet->packetID < stats->PacketID + 1) {
+		stats->total.OutofOrder.current++;
+		ooo_packet = true;
+	    } else {
+		stats->total.Lost.current += packet->packetID - stats->PacketID - 1;
+	    }
+	}
+	// never decrease datagramID (e.g. if we get an out-of-order packet)
+	if (packet->packetID > stats->PacketID) {
+	    stats->PacketID = packet->packetID;
+	}
+	// These are valid packets that need standard iperf accounting
+	// Do L2 accounting first (if needed)
+	if (packet->l2errors && (stats->total.Datagrams.current > L2DROPFILTERCOUNTER)) {
+	    stats->l2counts.cnt++;
+	    stats->l2counts.tot_cnt++;
+	    if (packet->l2errors & L2UNKNOWN) {
+		stats->l2counts.unknown++;
+		stats->l2counts.tot_unknown++;
+	    }
+	    if (packet->l2errors & L2LENERR) {
+		stats->l2counts.lengtherr++;
+		stats->l2counts.tot_lengtherr++;
+	    }
+	    if (packet->l2errors & L2CSUMERR) {
+		stats->l2counts.udpcsumerr++;
+		stats->l2counts.tot_udpcsumerr++;
+	    }
+	}
+	if (packet->err_readwrite == ReadErrLen) {
+	    stats->sock_callstats.read.ReadErrLenCnt.current++;
+	}
+	if (!ooo_packet && \
+	    ((packet->err_readwrite == ReadSuccess) ||
+	     ((packet->err_readwrite == ReadErrLen) && (packet->packetLen >= sizeof(struct UDP_datagram))))) {
+	    reporter_handle_packet_oneway_transit(stats, packet);
+	}
+	stats->total.Bytes.current += packet->packetLen;
+	stats->total.CE.current += packet->ce_rxcount;
+	reporter_compute_packet_pps(stats, packet);
 
         if (packet->transit_ready) {
             if (isIsochronous(stats->common)) {
@@ -1393,13 +1404,16 @@ static inline void reporter_reset_transfer_stats_client_udp(struct TransferInfo 
     stats->total.Datagrams.prev = stats->total.Datagrams.current;
     stats->total.Bytes.prev = stats->total.Bytes.current;
     stats->total.IPG.prev = stats->total.IPG.current;
+    stats->total.CE.prev = stats->total.CE.current;
     stats->sock_callstats.write.WriteCnt = 0;
     stats->sock_callstats.write.WriteErr = 0;
     stats->sock_callstats.write.WriteTimeo = 0;
     stats->isochstats.framecnt.prev = stats->isochstats.framecnt.current;
     stats->isochstats.framelostcnt.prev = stats->isochstats.framelostcnt.current;
     stats->isochstats.slipcnt.prev = stats->isochstats.slipcnt.current;
-    if (stats->cntDatagrams) stats->IPGsum = 0;
+    reporter_reset_mmm(&stats->CE_Duration.current);
+    if (stats->cntDatagrams)
+	stats->IPGsum = 0;
 }
 
 static inline void reporter_reset_transfer_stats_server_tcp(struct TransferInfo *stats) {
@@ -1416,6 +1430,7 @@ static inline void reporter_reset_transfer_stats_server_tcp(struct TransferInfo 
 
 static inline void reporter_reset_transfer_stats_server_udp(struct TransferInfo *stats) {
     // Reset the enhanced stats for the next report interval
+    stats->total.CE.prev = stats->total.CE.current;
     stats->total.Bytes.prev = stats->total.Bytes.current;
     stats->total.Datagrams.prev = stats->PacketID;
     stats->total.OutofOrder.prev = stats->total.OutofOrder.current;
@@ -1456,12 +1471,10 @@ void reporter_transfer_protocol_server_udp(struct ReporterData *data, bool final
     if (stats->cntError < 0) stats->cntError = 0;
     stats->cntDatagrams = stats->PacketID - stats->total.Datagrams.prev;
     stats->cntIPG = stats->total.IPG.current - stats->total.IPG.prev;
-    stats->sock_callstats.read.cntRead =
-        stats->sock_callstats.read.ReadCnt.current - stats->sock_callstats.read.ReadCnt.prev;
-    stats->sock_callstats.read.cntReadTimeo =
-        stats->sock_callstats.read.ReadTimeoCnt.current - stats->sock_callstats.read.ReadTimeoCnt.prev;
-    stats->sock_callstats.read.cntReadErrLen =
-        stats->sock_callstats.read.ReadErrLenCnt.current - stats->sock_callstats.read.ReadErrLenCnt.prev;
+    stats->cntCE = stats->total.CE.current - stats->total.CE.prev;
+    stats->sock_callstats.read.cntRead = stats->sock_callstats.read.ReadCnt.current - stats->sock_callstats.read.ReadCnt.prev;
+    stats->sock_callstats.read.cntReadTimeo = stats->sock_callstats.read.ReadTimeoCnt.current - stats->sock_callstats.read.ReadTimeoCnt.prev;
+    stats->sock_callstats.read.cntReadErrLen = stats->sock_callstats.read.ReadErrLenCnt.current - stats->sock_callstats.read.ReadErrLenCnt.prev;
 
     if (stats->latency_histogram) {
         stats->latency_histogram->final = final;
@@ -1533,78 +1546,78 @@ void reporter_transfer_protocol_server_udp(struct ReporterData *data, bool final
         if (fullduplexstats->IPGsum < stats->IPGsum) fullduplexstats->IPGsum = stats->IPGsum;
     }
     if (final) {
-        if ((stats->cntBytes > 0) && !TimeZero(stats->ts.intervalTime)) {
-            stats->cntOutofOrder = stats->total.OutofOrder.current - stats->total.OutofOrder.prev;
-            stats->cntSrcPortMismatch = stats->total.SrcPortMismatch.current - stats->total.SrcPortMismatch.prev;
-            // assume most of the time out-of-order packets are not
-            // duplicate packets, so conditionally subtract them from the lost
-            // packets.
-            stats->cntError = stats->total.Lost.current - stats->total.Lost.prev;
-            stats->cntError -= stats->cntOutofOrder;
-            if (stats->cntError < 0) stats->cntError = 0;
-            stats->cntDatagrams = stats->PacketID - stats->total.Datagrams.prev;
-            if ((stats->output_handler) && !(stats->isMaskOutput)) {
-                reporter_set_timestamps_time(stats, FINALPARTIAL);
-                if ((stats->ts.iEnd - stats->ts.iStart) > stats->ts.significant_partial)
-                    (*stats->output_handler)(stats);
-            }
-        }
-        reporter_set_timestamps_time(stats, TOTAL);
-        stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
-        stats->cntOutofOrder = stats->total.OutofOrder.current;
-        stats->cntSrcPortMismatch = stats->total.SrcPortMismatch.current;
-        // assume most of the time out-of-order packets are not
-        // duplicate packets, so conditionally subtract them from the lost
-        // packets.
-        stats->cntError = stats->total.Lost.current;
-        stats->cntError -= stats->cntOutofOrder;
-        if (stats->cntError < 0) stats->cntError = 0;
-        stats->cntDatagrams = stats->PacketID;
-        stats->cntIPG = stats->total.IPG.current;
-        stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
-        stats->cntBytes = stats->total.Bytes.current;
-        stats->l2counts.cnt = stats->l2counts.tot_cnt;
-        stats->l2counts.unknown = stats->l2counts.tot_unknown;
-        stats->l2counts.udpcsumerr = stats->l2counts.tot_udpcsumerr;
-        stats->l2counts.lengtherr = stats->l2counts.tot_lengtherr;
-        stats->transit.current = stats->transit.total;
-        if (isTripTime(stats->common)) {
-            double lambda = ((stats->IPGsum > 0.0) ? (round(stats->cntIPG / stats->IPGsum)) : 0.0);
-            double meantransit =
-                (double)((stats->transit.total.cnt > 0) ? (stats->transit.total.sum / stats->transit.total.cnt) : 0.0);
-            double variance =
-                (stats->transit.total.cnt < 2) ? 0 : (sqrt(stats->transit.total.m2 / (stats->transit.total.cnt - 1)));
-            stats->fInP = (double)lambda * meantransit;
-            stats->fInPVar = (double)lambda * variance;
-            if (sumstats) {
-                sumstats->fInP += stats->fInP;
-            }
-        }
-        if (isIsochronous(stats->common)) {
-            stats->isochstats.cntFrames = stats->isochstats.framecnt.current;
-            stats->isochstats.cntFramesMissed = stats->isochstats.framelostcnt.current;
-            stats->isochstats.cntSlips = stats->isochstats.slipcnt.current;
-        }
-        if (stats->latency_histogram) {
-            if (sumstats && sumstats->latency_histogram) {
-                histogram_add(sumstats->latency_histogram, stats->latency_histogram);
-                sumstats->latency_histogram->final = true;
-            }
-            stats->latency_histogram->final = true;
-        }
-        if (stats->jitter_histogram) {
-            if (sumstats && sumstats->jitter_histogram) {
-                histogram_add(sumstats->jitter_histogram, stats->jitter_histogram);
-                sumstats->jitter_histogram->final = true;
-            }
-            stats->jitter_histogram->final = true;
-        }
-        if (stats->framelatency_histogram) {
-            stats->framelatency_histogram->final = true;
-        }
-        stats->sock_callstats.read.cntRead = stats->sock_callstats.read.ReadCnt.current;
-        stats->sock_callstats.read.cntReadTimeo = stats->sock_callstats.read.ReadTimeoCnt.current;
-        stats->sock_callstats.read.cntReadErrLen = stats->sock_callstats.read.ReadErrLenCnt.current;
+	if ((stats->cntBytes > 0) && !TimeZero(stats->ts.intervalTime)) {
+	    stats->cntOutofOrder = stats->total.OutofOrder.current - stats->total.OutofOrder.prev;
+	    stats->cntSrcPortMismatch = stats->total.SrcPortMismatch.current - stats->total.SrcPortMismatch.prev;
+	    // assume most of the  time out-of-order packets are not
+	    // duplicate packets, so conditionally subtract them from the lost packets.
+	    stats->cntError = stats->total.Lost.current - stats->total.Lost.prev;
+	    stats->cntError -= stats->cntOutofOrder;
+	    if (stats->cntError < 0)
+		stats->cntError = 0;
+	    stats->cntDatagrams = stats->PacketID - stats->total.Datagrams.prev;
+	    if ((stats->output_handler) && !(stats->isMaskOutput)) {
+		reporter_set_timestamps_time(stats, FINALPARTIAL);
+		if ((stats->ts.iEnd - stats->ts.iStart) > stats->ts.significant_partial)
+		    (*stats->output_handler)(stats);
+	    }
+	}
+	reporter_set_timestamps_time(stats, TOTAL);
+	stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
+	stats->cntOutofOrder = stats->total.OutofOrder.current;
+	stats->cntSrcPortMismatch = stats->total.SrcPortMismatch.current;
+	// assume most of the  time out-of-order packets are not
+	// duplicate packets, so conditionally subtract them from the lost packets.
+	stats->cntError = stats->total.Lost.current;
+	stats->cntError -= stats->cntOutofOrder;
+	if (stats->cntError < 0)
+	    stats->cntError = 0;
+	stats->cntDatagrams = stats->PacketID;
+	stats->cntIPG = stats->total.IPG.current;
+	stats->cntCE = stats->total.CE.current;
+	stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
+	stats->cntBytes = stats->total.Bytes.current;
+	stats->l2counts.cnt = stats->l2counts.tot_cnt;
+	stats->l2counts.unknown = stats->l2counts.tot_unknown;
+	stats->l2counts.udpcsumerr = stats->l2counts.tot_udpcsumerr;
+	stats->l2counts.lengtherr = stats->l2counts.tot_lengtherr;
+	stats->transit.current = stats->transit.total;
+	if (isTripTime(stats->common)) {
+	    double lambda =  ((stats->IPGsum > 0.0) ? (round (stats->cntIPG / stats->IPGsum)) : 0.0);
+	    double meantransit = (double) ((stats->transit.total.cnt > 0) ? (stats->transit.total.sum / stats->transit.total.cnt) : 0.0);
+	    double variance = (stats->transit.total.cnt < 2) ? 0 :	\
+		(sqrt(stats->transit.total.m2 / (stats->transit.total.cnt - 1)));
+	    stats->fInP = (double) lambda * meantransit;
+	    stats->fInPVar = (double) lambda * variance;
+	    if (sumstats) {
+		sumstats->fInP += stats->fInP;
+	    }
+	}
+	if (isIsochronous(stats->common)) {
+	    stats->isochstats.cntFrames = stats->isochstats.framecnt.current;
+	    stats->isochstats.cntFramesMissed = stats->isochstats.framelostcnt.current;
+	    stats->isochstats.cntSlips = stats->isochstats.slipcnt.current;
+	}
+	if (stats->latency_histogram) {
+	    if (sumstats && sumstats->latency_histogram) {
+	        histogram_add(sumstats->latency_histogram, stats->latency_histogram);
+		sumstats->latency_histogram->final = true;
+	    }
+	    stats->latency_histogram->final = true;
+	}
+	if (stats->jitter_histogram) {
+	    if (sumstats && sumstats->jitter_histogram) {
+	        histogram_add(sumstats->jitter_histogram, stats->jitter_histogram);
+		sumstats->jitter_histogram->final = true;
+	    }
+	    stats->jitter_histogram->final = true;
+	}
+	if (stats->framelatency_histogram) {
+	    stats->framelatency_histogram->final = true;
+	}
+	stats->sock_callstats.read.cntRead = stats->sock_callstats.read.ReadCnt.current;
+	stats->sock_callstats.read.cntReadTimeo = stats->sock_callstats.read.ReadTimeoCnt.current;
+	stats->sock_callstats.read.cntReadErrLen = stats->sock_callstats.read.ReadErrLenCnt.current;
     }
     if ((stats->output_handler) && !(stats->isMaskOutput)) (*stats->output_handler)(stats);
     if (!final) {
@@ -1686,6 +1699,7 @@ void reporter_transfer_protocol_client_udp(struct ReporterData *data, bool final
     stats->cntBytes = stats->total.Bytes.current - stats->total.Bytes.prev;
     stats->cntDatagrams = stats->total.Datagrams.current - stats->total.Datagrams.prev;
     stats->cntIPG = stats->total.IPG.current - stats->total.IPG.prev;
+    stats->cntCE = stats->total.CE.current - stats->total.CE.prev;
     if (isIsochronous(stats->common)) {
         stats->isochstats.cntFrames = stats->isochstats.framecnt.current - stats->isochstats.framecnt.prev;
         stats->isochstats.cntFramesMissed =
@@ -1727,19 +1741,20 @@ void reporter_transfer_protocol_client_udp(struct ReporterData *data, bool final
         if (fullduplexstats->IPGsum < stats->IPGsum) fullduplexstats->IPGsum = stats->IPGsum;
     }
     if (final) {
-        reporter_set_timestamps_time(stats, TOTAL);
-        stats->cntBytes = stats->total.Bytes.current;
-        stats->sock_callstats.write.WriteErr = stats->sock_callstats.write.totWriteErr;
-        stats->sock_callstats.write.WriteCnt = stats->sock_callstats.write.totWriteCnt;
-        stats->sock_callstats.write.WriteTimeo = stats->sock_callstats.write.totWriteTimeo;
-        stats->cntIPG = stats->total.IPG.current;
-        stats->cntDatagrams = stats->PacketID;
-        stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
-        if (isIsochronous(stats->common)) {
-            stats->isochstats.cntFrames = stats->isochstats.framecnt.current;
-            stats->isochstats.cntFramesMissed = stats->isochstats.framelostcnt.current;
-            stats->isochstats.cntSlips = stats->isochstats.slipcnt.current;
-        }
+	reporter_set_timestamps_time(stats, TOTAL);
+	stats->cntBytes = stats->total.Bytes.current;
+	stats->sock_callstats.write.WriteErr = stats->sock_callstats.write.totWriteErr;
+	stats->sock_callstats.write.WriteCnt = stats->sock_callstats.write.totWriteCnt;
+	stats->sock_callstats.write.WriteTimeo = stats->sock_callstats.write.totWriteTimeo;
+	stats->cntIPG = stats->total.IPG.current;
+	stats->cntDatagrams = stats->PacketID;
+	stats->cntCE = stats->total.CE.current;
+	stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
+	if (isIsochronous(stats->common)) {
+	    stats->isochstats.cntFrames = stats->isochstats.framecnt.current;
+	    stats->isochstats.cntFramesMissed = stats->isochstats.framelostcnt.current;
+	    stats->isochstats.cntSlips = stats->isochstats.slipcnt.current;
+	}
     } else {
         if (stats->ts.iEnd > 0) {
             stats->cntIPG = (stats->total.IPG.current - stats->total.IPG.prev);

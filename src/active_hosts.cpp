@@ -177,13 +177,13 @@ static bool Iperf_push_flow(iperf_sockaddr *host) {
 bool Iperf_push_host(struct thread_Settings *agent) {
     Mutex_Lock(&active_table.my_mutex);
     if (isUDP(agent) && (agent->mThreadMode == kMode_Server)) {
-        // For reverse mode the peer is the server (same for all parallel streams),
-        // so use the local address (unique ephemeral port per stream) as the flow
-        // key.  For normal server mode the peer is the client, which is unique.
-        iperf_sockaddr *flow_key = isReverse(agent) ? &agent->local : &agent->peer;
-        if (!Iperf_push_flow(flow_key)) {
-            // this is a duplicate on UDP, should just ignore
-            Mutex_Unlock(&active_table.my_mutex);
+	// For reverse mode the peer is the server (same for all parallel streams),
+	// so use the local address (unique ephemeral port per stream) as the flow
+	// key.  For normal server mode the peer is the client, which is unique.
+	iperf_sockaddr *flow_key = isReverse(agent) ? &agent->local : &agent->peer;
+	if (!Iperf_push_flow(flow_key)) {
+	    // this is a duplicate on UDP, should just ignore
+	    Mutex_Unlock(&active_table.my_mutex);
 #if HAVE_THREAD_DEBUG
             rcvfrom_peer_debug(agent, true);
 #endif
@@ -225,13 +225,13 @@ void Iperf_remove_host(struct thread_Settings *agent) {
     Mutex_Lock(&active_table.my_mutex);
     // Delete any flow entries first (use the same key as Iperf_push_host)
     if (isUDP(agent)) {
-        del = isReverse(agent) ? &agent->local : &agent->peer;
-        Iperf_ListEntry **tmp = &active_table.flow_root;
-        while ((*tmp) && !(SockAddr_are_Equal(&(*tmp)->host, del))) {
-            tmp = &(*tmp)->next;
-        }
-        if (*tmp) {
-            Iperf_ListEntry *remove = (*tmp);
+	del = isReverse(agent) ? &agent->local : &agent->peer;
+	Iperf_ListEntry **tmp = &active_table.flow_root;
+	while ((*tmp) && !(SockAddr_are_Equal(&(*tmp)->host, del))) {
+	    tmp = &(*tmp)->next;
+	}
+	if (*tmp) {
+	    Iperf_ListEntry *remove = (*tmp);
 #if HAVE_THREAD_DEBUG
             active_table.flow_count--;
 #endif

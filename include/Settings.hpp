@@ -414,14 +414,14 @@ struct thread_Settings {
 #define FLAG_OVERRIDETOS 0x00000800
 #define FLAG_TCPQUICKACK 0x00001000
 #define FLAG_WORKING_LOAD_DOWN 0x00002000
-#define FLAG_WORKING_LOAD_UP 0x00004000
-#define FLAG_DOMAINV4 0x00008000
-#define FLAG_JITTER_HISTOGRAM 0x00010000
-#define FLAG_UTC 0x00020000
-#define FLAG_LOAD_CCA 0x00040000
-#define FLAG_BURSTSIZE 0x00080000
-#define FLAG_SENDDELAY 0x00100000
-#define FLAG_FQPACINGSTEP 0x00200000
+#define FLAG_WORKING_LOAD_UP   0x00004000
+#define FLAG_DOMAINV4          0x00008000
+#define FLAG_JITTER_HISTOGRAM  0x00010000
+#define FLAG_UTC            0x00020000
+#define FLAG_LOAD_CCA       0x00040000
+#define FLAG_BURSTSIZE      0x00080000
+#define FLAG_SENDDELAY     0x00100000
+#define FLAG_FQPACINGSTEP   0x00200000
 #define FLAG_FQPACINGSTEPINTERVAL 0x00400000
 #define FLAG_SYNCTRANSFERID 0x00800000
 #define FLAG_IGNORESHUTDOWN 0x01000000
@@ -510,9 +510,9 @@ struct thread_Settings {
 #define isJitterHistogram(settings) ((settings->flags_extend2 & FLAG_JITTER_HISTOGRAM) != 0)
 #define isUTC(settings) ((settings->flags_extend2 & FLAG_UTC) != 0)
 #define isLoadCCA(settings) ((settings->flags_extend2 & FLAG_LOAD_CCA) != 0)
-#define isBurstSize(settings) ((settings->flags_extend2 & FLAG_BURSTSIZE) != 0)
-#define isSendDelay(settings) ((settings->flags_extend2 & FLAG_SENDDELAY) != 0)
-#define isFQPacingStep(settings) ((settings->flags_extend2 & FLAG_FQPACINGSTEP) != 0)
+#define isBurstSize(settings)      ((settings->flags_extend2 & FLAG_BURSTSIZE) != 0)
+#define isSendDelay(settings)     ((settings->flags_extend2 & FLAG_SENDDELAY) != 0)
+#define isFQPacingStep(settings)   ((settings->flags_extend2 & FLAG_FQPACINGSTEP) != 0)
 #define isFQPacingStepInterval(settings) ((settings->flags_extend2 & FLAG_FQPACINGSTEPINTERVAL) != 0)
 #define isOmit(settings) ((settings->flags_extend2 & FLAG_OMIT) != 0)
 #define isSyncTransferID(settings) ((settings->flags_extend2 & FLAG_SYNCTRANSFERID) != 0)
@@ -596,11 +596,11 @@ struct thread_Settings {
 #define setWorkingLoadUp(settings) settings->flags_extend2 |= FLAG_WORKING_LOAD_UP
 #define setWorkingLoadDown(settings) settings->flags_extend2 |= FLAG_WORKING_LOAD_DOWN
 #define setJitterHistogram(settings) settings->flags_extend2 |= FLAG_JITTER_HISTOGRAM
-#define setUTC(settings) settings->flags_extend2 |= FLAG_UTC
-#define setLoadCCA(settings) settings->flags_extend2 |= FLAG_LOAD_CCA
-#define setBurstSize(settings) settings->flags_extend2 |= FLAG_BURSTSIZE
-#define setSendDelay(settings) settings->flags_extend2 |= FLAG_SENDDELAY
-#define setFQPacingStep(settings) settings->flags_extend2 |= FLAG_FQPACINGSTEP
+#define setUTC(settings)           settings->flags_extend2 |= FLAG_UTC
+#define setLoadCCA(settings)       settings->flags_extend2 |= FLAG_LOAD_CCA
+#define setBurstSize(settings)     settings->flags_extend2 |= FLAG_BURSTSIZE
+#define setSendDelay(settings)    settings->flags_extend2 |= FLAG_SENDDELAY
+#define setFQPacingStep(settings)  settings->flags_extend2 |= FLAG_FQPACINGSTEP
 #define setFQPacingStepInterval(settings) settings->flags_extend2 |= FLAG_FQPACINGSTEPINTERVAL
 #define setOmit(settings) settings->flags_extend2 |= FLAG_OMIT
 #define setSyncTransferID(settings) settings->flags_extend2 |= FLAG_SYNCTRANSFERID
@@ -683,11 +683,11 @@ struct thread_Settings {
 #define unsetWorkingLoadUp(settings) settings->flags_extend2 &= ~FLAG_WORKING_LOAD_UP
 #define unsetWorkingLoadDown(settings) settings->flags_extend2 &= ~FLAG_WORKING_LOAD_DOWN
 #define unsetJitterHistogram(settings) settings->flags_extend2 &= ~FLAG_JITTER_HISTOGRAM
-#define unsetUTC(settings) settings->flags_extend2 &= ~FLAG_UTC
-#define unsetLoadCCA(settings) settings->flags_extend2 &= ~FLAG_LOAD_CCA
-#define unsetBurstSize(settings) settings->flags_extend2 &= ~FLAG_BURSTSIZE
-#define unsetSendDelay(settings) settings->flags_extend2 &= ~FLAG_SENDDELAY
-#define unsetFQPacingStep(settings) settings->flags_extend2 &= ~FLAG_FQPACINGSTEP
+#define unsetUTC(settings)           settings->flags_extend2 &= ~FLAG_UTC
+#define unsetLoadCCA(settings)       settings->flags_extend2 &= ~FLAG_LOAD_CCA
+#define unsetBurstSize(settings)     settings->flags_extend2 &= ~FLAG_BURSTSIZE
+#define unsetSendDelay(settings)    settings->flags_extend2 &= ~FLAG_SENDDELAY
+#define unsetFQPacingStep(settings)  settings->flags_extend2 &= ~FLAG_FQPACINGSTEP
 #define unsetFQPacingStepInterval(settings) settings->flags_extend2 &= ~FLAG_FQPACINGSTEPINTERVAL
 #define unsetOmit(settings) settings->flags_extend2 &= ~FLAG_OMIT
 #define unsetSyncTransferID(settings) settings->flags_extend2 &= ~FLAG_SYNCTRANSFERID

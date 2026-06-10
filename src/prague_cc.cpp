@@ -1,6 +1,6 @@
 #include <chrono>
 #include "prague_cc.h"
-
+#include <stdio.h>
 // CUBIC consts and helpers
 
 const uint16_t BETA = 717;         // Beta used in Cube increase
@@ -133,12 +133,14 @@ PragueCC::PragueCC(size_tp max_packet_size, fps_tp fps, time_tp frame_budget, ra
     m_r_prev_ts = 0;           // used to see if an ack isn't older than the previous ack
     m_r_packets_received = 0;  // as a receiver, keep counters to echo back
     m_r_packets_CE = 0;
+    m_r_packets_CE_prev = 0;
     m_r_packets_lost = 0;
     m_r_error_L4S = false;   // as a receiver, check L4S-ECN validity to echo
                              // back an error sender end variables
     m_cc_ts = ts_now;        // time of last cc update
     m_packets_received = 0;  // latest known receiver end counters
     m_packets_CE = 0;
+    m_packets_CE_prev = 0;
     m_packets_lost = 0;
     m_packets_sent = 0;
     m_error_L4S = false;  // latest known receiver end error state
@@ -555,4 +557,22 @@ void PragueCC::GetACKInfo(       // when the receiving-app needs to send a packe
     packets_CE = m_r_packets_CE;
     packets_lost = m_r_packets_lost;
     error_L4S = m_r_error_L4S;
+}
+
+int32_t PragueCC::Get_CECountServer() {
+    int32_t cnt = 0;
+    if (m_r_packets_CE_prev != m_r_packets_CE) {
+	cnt = m_r_packets_CE - m_r_packets_CE_prev;
+	m_r_packets_CE_prev = m_r_packets_CE;
+    }
+    return ((cnt < 0) ? 1 : cnt);
+}
+
+int32_t PragueCC::Get_CECount() {
+    int32_t cnt = 0;
+    if (m_packets_CE_prev != m_packets_CE) {
+	cnt = m_packets_CE - m_packets_CE_prev;
+	m_packets_CE_prev = m_packets_CE;
+    }
+    return ((cnt < 0) ? 1 : cnt);
 }
