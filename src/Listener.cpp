@@ -988,7 +988,8 @@ inline bool Listener::test_permit_key(uint32_t flags, thread_Settings *server, i
         nread = recvn(server->mSock, reinterpret_cast<char *>(&thiskey->value), keylen, 0);
         FAIL_errno((nread < keylen), "read key", server);
     }
-    strncpy(server->mPermitKey, thiskey->value, MAX_PERMITKEY_LEN + 1);
+    strncpy(server->mPermitKey, thiskey->value, MAX_PERMITKEY_LEN);
+    server->mPermitKey[MAX_PERMITKEY_LEN] = '\0';
     if (strncmp(server->mPermitKey, mSettings->mPermitKey, keylen) != 0) {
         server->mKeyCheck = false;
         //	fprintf(stderr, "REJECT: key value mismatch per %s\n",
