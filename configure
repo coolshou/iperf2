@@ -801,6 +801,7 @@ enable_thread_debug
 enable_packet_debug
 enable_summing_debug
 enable_udp_l4s
+enable_professional
 enable_checkprograms
 enable_debug_symbols
 enable_af_packet
@@ -1485,6 +1486,7 @@ Optional Features:
   --enable-summing-debug  enable support for interval summing debugging
                           (default is disable)
   --enable-udp-l4s        enable udp-l4s support (default is $udp_l4s_default)
+  --enable-professional   enable professional features (default is no)
   --enable-checkprograms  enable support for building support programs such as
                           checkdelay, checkpdfs, etc. (default is disable)
   --enable-debug-symbols  enable debugging with symbols, default: no
@@ -4210,6 +4212,23 @@ else case e in #(
 esac
 fi
 
+
+# Check whether --enable-professional was given.
+if test ${enable_professional+y}
+then :
+  enableval=$enable_professional; enable_professional=$enableval
+else case e in #(
+  e) enable_professional=no ;;
+esac
+fi
+
+
+if test "x$enable_professional" = "xyes"; then
+
+printf "%s\n" "#define HAVE_PROFESSIONAL 1" >>confdefs.h
+
+  enable_udp_l4s=yes
+fi
 
 # Check whether --enable-checkprograms was given.
 if test ${enable_checkprograms+y}

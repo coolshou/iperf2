@@ -77,6 +77,16 @@ AC_ARG_ENABLE(udp_l4s, AS_HELP_STRING([--enable-udp-l4s],[enable udp-l4s support
   [enable_udp_l4s=$enableval],
   [enable_udp_l4s=$udp_l4s_default])
 
+AC_ARG_ENABLE([professional],
+  [AS_HELP_STRING([--enable-professional], [enable professional features (default is no)])],
+  [enable_professional=$enableval],
+  [enable_professional=no])
+
+if test "x$enable_professional" = "xyes"; then
+  AC_DEFINE([HAVE_PROFESSIONAL], [1], [Professional edition])
+  enable_udp_l4s=yes
+fi
+
 AC_ARG_ENABLE(checkprograms, AS_HELP_STRING([--enable-checkprograms],[enable support for building support programs such as checkdelay, checkpdfs, etc. (default is disable)]))
 AM_CONDITIONAL([CHECKPROGRAMS], [test "x$enable_checkprograms" = "xyes"])
 
