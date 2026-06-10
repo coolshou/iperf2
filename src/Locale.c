@@ -242,14 +242,8 @@ Report bugs to <iperf-users@lists.sourceforge.net>\n";
 #define IPERF_THREADS "single threaded"
 #endif
 
-#if HAVE_UDP_L4S
-const char version[] = "iperf version " IPERF_VERSION " (" IPERF_VERSION_DATE ") " IPERF_THREADS " (UDP l4s support)\n";
-const char branch_version[] =
-    "iperf (branch " IPERF_BRANCH ") (" IPERF_VERSION_DATE ") " IPERF_THREADS " (UDP l4s support)\n";
-#else
-const char version[] = "iperf version " IPERF_VERSION " (" IPERF_VERSION_DATE ") " IPERF_THREADS "\n";
-const char branch_version[] = "iperf (branch " IPERF_BRANCH ") (" IPERF_VERSION_DATE ") " IPERF_THREADS "\n";
-#endif
+const char version[] = "iperf " IPERF_VERSION " (" IPERF_VERSION_DATE ") " IPERF_THREADS " (" IPERF_BRANCH ")\n";
+const char branch_version[] = "iperf " IPERF_VERSION " (" IPERF_VERSION_DATE ") " IPERF_THREADS " (" IPERF_BRANCH ")\n";
 /* -------------------------------------------------------------------
  * settings
  * ------------------------------------------------------------------- */
