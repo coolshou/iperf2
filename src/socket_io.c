@@ -351,7 +351,7 @@ int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_
 } /* end writemsg_delay */
 #else
 /* Stub implementation for non-Linux systems */
-int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_ns, int tos_value) {
+int writemsg_delay_tos(int inSock, const void *inBuf, int inLen, uint64_t delay_ns, u_char tos_value) {
     WARN(1, "writemsg_delay: control messages not supported on this platform");
     /* Fall back to regular write */
     return write(inSock, inBuf, inLen);
