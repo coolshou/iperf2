@@ -994,6 +994,7 @@ void udp_output_read_enhanced (struct TransferInfo *stats) {
     cond_flush(stats);
 }
 
+#if HAVE_UDP_L4S
 void udp_output_read_enhanced_l4s (struct TransferInfo *stats) {
     HEADING_PRINT_COND(report_bw_jitter_loss_enhanced_l4s);
     _print_stats_common(stats);
@@ -1070,7 +1071,9 @@ void udp_output_read_enhanced_l4s (struct TransferInfo *stats) {
     _output_outoforder(stats);
     cond_flush(stats);
 }
+#endif /* HAVE_UDP_L4S */
 
+#if HAVE_UDP_L4S
 void udp_output_read_triptime_l4s (struct TransferInfo *stats) {
     HEADING_PRINT_COND(report_bw_jitter_loss_enhanced_triptime_l4s);
     _print_stats_common(stats);
@@ -1152,6 +1155,7 @@ void udp_output_read_triptime_l4s (struct TransferInfo *stats) {
     _output_outoforder(stats);
     cond_flush(stats);
 }
+#endif /* HAVE_UDP_L4S */
 
 void udp_output_read_triptime_isoch (struct TransferInfo *stats) {
     HEADING_PRINT_COND(report_bw_jitter_loss_enhanced_isoch_triptime);
@@ -1239,6 +1243,7 @@ void udp_output_write_enhanced(struct TransferInfo *stats) {
 	   (stats->common->Omit ? report_omitted : ""));
     cond_flush(stats);
 }
+#if HAVE_UDP_L4S
 void udp_output_write_enhanced_l4s (struct TransferInfo *stats) {
     HEADING_PRINT_COND(report_bw_pps_enhanced_l4s);
     _print_stats_common(stats);
@@ -1262,6 +1267,7 @@ void udp_output_write_enhanced_l4s (struct TransferInfo *stats) {
 	   (stats->common->Omit ? report_omitted : ""));
     cond_flush(stats);
 }
+#endif /* HAVE_UDP_L4S */
 void udp_output_write_enhanced_isoch(struct TransferInfo *stats) {
     HEADING_PRINT_COND(report_bw_pps_enhanced_isoch);
     _print_stats_common(stats);

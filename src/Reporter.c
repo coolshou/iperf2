@@ -1050,6 +1050,7 @@ void reporter_handle_packet_client(struct ReporterData *data, struct ReportStruc
 
     if (isUDP(stats->common)) {
 	stats->PacketID = packet->packetID;
+#if HAVE_UDP_L4S
 	if (packet->ce_count > 0) {
 	    stats->total.CE.current += packet->ce_count;
 	    if (stats->ce_state == OFF) {
@@ -1061,6 +1062,7 @@ void reporter_handle_packet_client(struct ReporterData *data, struct ReportStruc
 	    reporter_update_mmm(&stats->CE_Duration.current, (1000 * TimeDifference(packet->packetTime, stats->startTimeCE)));
 	    reporter_update_mmm(&stats->CE_Duration.total, (1000 * TimeDifference(packet->packetTime, stats->startTimeCE)));
 	}
+#endif
 	reporter_compute_packet_pps(stats, packet);
     }
 }
@@ -1212,7 +1214,9 @@ inline void reporter_handle_packet_server_udp(struct ReporterData *data, struct 
 	    reporter_handle_packet_oneway_transit(stats, packet);
 	}
 	stats->total.Bytes.current += packet->packetLen;
+#if HAVE_UDP_L4S
 	stats->total.CE.current += packet->ce_rxcount;
+#endif
 	reporter_compute_packet_pps(stats, packet);
 
         if (packet->transit_ready) {
@@ -1411,7 +1415,9 @@ static inline void reporter_reset_transfer_stats_client_udp(struct TransferInfo 
     stats->isochstats.framecnt.prev = stats->isochstats.framecnt.current;
     stats->isochstats.framelostcnt.prev = stats->isochstats.framelostcnt.current;
     stats->isochstats.slipcnt.prev = stats->isochstats.slipcnt.current;
+#if HAVE_UDP_L4S
     reporter_reset_mmm(&stats->CE_Duration.current);
+#endif
     if (stats->cntDatagrams)
 	stats->IPGsum = 0;
 }
@@ -1471,7 +1477,9 @@ void reporter_transfer_protocol_server_udp(struct ReporterData *data, bool final
     if (stats->cntError < 0) stats->cntError = 0;
     stats->cntDatagrams = stats->PacketID - stats->total.Datagrams.prev;
     stats->cntIPG = stats->total.IPG.current - stats->total.IPG.prev;
+#if HAVE_UDP_L4S
     stats->cntCE = stats->total.CE.current - stats->total.CE.prev;
+#endif
     stats->sock_callstats.read.cntRead = stats->sock_callstats.read.ReadCnt.current - stats->sock_callstats.read.ReadCnt.prev;
     stats->sock_callstats.read.cntReadTimeo = stats->sock_callstats.read.ReadTimeoCnt.current - stats->sock_callstats.read.ReadTimeoCnt.prev;
     stats->sock_callstats.read.cntReadErrLen = stats->sock_callstats.read.ReadErrLenCnt.current - stats->sock_callstats.read.ReadErrLenCnt.prev;
@@ -1574,7 +1582,9 @@ void reporter_transfer_protocol_server_udp(struct ReporterData *data, bool final
 	    stats->cntError = 0;
 	stats->cntDatagrams = stats->PacketID;
 	stats->cntIPG = stats->total.IPG.current;
+#if HAVE_UDP_L4S
 	stats->cntCE = stats->total.CE.current;
+#endif
 	stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
 	stats->cntBytes = stats->total.Bytes.current;
 	stats->l2counts.cnt = stats->l2counts.tot_cnt;
@@ -1699,7 +1709,9 @@ void reporter_transfer_protocol_client_udp(struct ReporterData *data, bool final
     stats->cntBytes = stats->total.Bytes.current - stats->total.Bytes.prev;
     stats->cntDatagrams = stats->total.Datagrams.current - stats->total.Datagrams.prev;
     stats->cntIPG = stats->total.IPG.current - stats->total.IPG.prev;
+#if HAVE_UDP_L4S
     stats->cntCE = stats->total.CE.current - stats->total.CE.prev;
+#endif
     if (isIsochronous(stats->common)) {
         stats->isochstats.cntFrames = stats->isochstats.framecnt.current - stats->isochstats.framecnt.prev;
         stats->isochstats.cntFramesMissed =
@@ -1748,7 +1760,9 @@ void reporter_transfer_protocol_client_udp(struct ReporterData *data, bool final
 	stats->sock_callstats.write.WriteTimeo = stats->sock_callstats.write.totWriteTimeo;
 	stats->cntIPG = stats->total.IPG.current;
 	stats->cntDatagrams = stats->PacketID;
+#if HAVE_UDP_L4S
 	stats->cntCE = stats->total.CE.current;
+#endif
 	stats->IPGsum = TimeDifference(stats->ts.packetTime, stats->ts.startTime);
 	if (isIsochronous(stats->common)) {
 	    stats->isochstats.cntFrames = stats->isochstats.framecnt.current;

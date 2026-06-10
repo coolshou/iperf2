@@ -738,12 +738,20 @@ struct ReportHeader *InitIndividualReport(struct thread_Settings *inSettings) {
 			if (inSettings->mReportMode == kReport_CSV)
 			    ireport->info.output_handler = udp_output_read_triptime_csv;
 			else
+#if HAVE_UDP_L4S
 			    ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_read_triptime_l4s : udp_output_read_triptime);
+#else
+			    ireport->info.output_handler = udp_output_read_triptime;
+#endif
 		} else if (isEnhanced(inSettings)) {
 		    if (inSettings->mReportMode == kReport_CSV)
 			ireport->info.output_handler = udp_output_read_enhanced_csv;
 		    else
+#if HAVE_UDP_L4S
 			ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_read_enhanced_l4s : udp_output_read_enhanced);
+#else
+			ireport->info.output_handler = udp_output_read_enhanced;
+#endif
 		} else if (isFullDuplex(inSettings)) {
 		    if (inSettings->mReportMode == kReport_CSV)
 			ireport->info.output_handler = udp_output_basic_csv;
@@ -814,7 +822,11 @@ struct ReportHeader *InitIndividualReport(struct thread_Settings *inSettings) {
 		if (inSettings->mReportMode == kReport_CSV)
 		    ireport->info.output_handler = udp_output_write_enhanced_csv;
 		else
+#if HAVE_UDP_L4S
 		    ireport->info.output_handler = (isUDPL4S(inSettings) ? udp_output_write_enhanced_l4s : udp_output_write_enhanced);
+#else
+		    ireport->info.output_handler = udp_output_write_enhanced;
+#endif
 	    } else if (isFullDuplex(inSettings)) {
 		if (inSettings->mReportMode == kReport_CSV)
 		    ireport->info.output_handler = udp_output_basic_csv;
