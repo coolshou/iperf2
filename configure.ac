@@ -5,7 +5,7 @@ dnl ===================================================================
 
 
 AC_PREREQ([2.71])
-AC_INIT([Iperf],[2.2.n])
+AC_INIT([Iperf],[3.0.0])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE()
 
