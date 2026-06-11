@@ -809,7 +809,7 @@ void udp_output_fullduplex(struct TransferInfo *stats) {
     _print_stats_common(stats);
     printf(report_udp_fullduplex_format, stats->common->transferIDStr, stats->ts.iStart, stats->ts.iEnd, outbuffer,
            outbufferext, stats->cntDatagrams,
-           (stats->cntIPG && (stats->IPGsum > 0.0) ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
            (stats->common->Omit ? report_omitted : ""));
     cond_flush(stats);
 }
@@ -819,7 +819,7 @@ void udp_output_fullduplex_enhanced(struct TransferInfo *stats) {
     _print_stats_common(stats);
     printf(report_udp_fullduplex_enhanced_format, stats->common->transferID, stats->ts.iStart, stats->ts.iEnd,
            outbuffer, outbufferext, stats->cntDatagrams,
-           (stats->cntIPG && (stats->IPGsum > 0.0) ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
            (stats->common->Omit ? report_omitted : ""));
     cond_flush(stats);
 }
@@ -829,7 +829,7 @@ void udp_output_fullduplex_sum(struct TransferInfo *stats) {
     _print_stats_common(stats);
     printf(report_udp_fullduplex_sum_format, stats->ts.iStart, stats->ts.iEnd, outbuffer, outbufferext,
            stats->cntDatagrams,
-           (stats->cntIPG && (stats->IPGsum > 0.0) ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),
            (stats->common->Omit ? report_omitted : ""));
     cond_flush(stats);
 }
@@ -874,7 +874,7 @@ void udp_output_read_triptime(struct TransferInfo *stats) {
                    (stats->final) ? ((stats->inline_jitter.total.sum / (double)stats->inline_jitter.total.cnt) * 1e3)
                                   : (stats->jitter * 1e3),
                    stats->cntError, stats->cntDatagrams, precision, pktloss_percent,
-                   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0),  // pps
+                   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),  // pps
                    stats->sock_callstats.read.cntRead, stats->sock_callstats.read.cntReadTimeo,
                    stats->sock_callstats.read.cntReadErrLen, (stats->common->Omit ? report_omitted : ""));
         } else {
@@ -910,7 +910,7 @@ void udp_output_read_triptime(struct TransferInfo *stats) {
                    (stats->final ? (stats->transit.total.cnt < 2) : (stats->transit.current.cnt < 2))
                        ? 0
                        : (1e3 * variance),  // convert from sec to ms
-                   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0),  // pps
+                   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),  // pps
                    stats->cntIPG, llaw_bufstr, stats->sock_callstats.read.cntRead,
                    stats->sock_callstats.read.cntReadTimeo, stats->sock_callstats.read.cntReadErrLen, netpower_buf,
                    (stats->common->Omit ? report_omitted : ""));
@@ -947,7 +947,7 @@ void udp_output_read_enhanced (struct TransferInfo *stats) {
 		   stats->cntError, stats->cntDatagrams,
 		   precision,
 		   pktloss_percent,
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->sock_callstats.read.cntRead,
 		   stats->sock_callstats.read.cntReadTimeo,
 		   stats->sock_callstats.read.cntReadErrLen, (stats->common->Omit ? report_omitted : ""));
@@ -976,7 +976,7 @@ void udp_output_read_enhanced (struct TransferInfo *stats) {
 		   ((stats->final ? stats->transit.total.min : stats->transit.current.min) * 1e3),
 		   ((stats->final ? stats->transit.total.max : stats->transit.current.max) * 1e3),
 		   (stats->final ? (stats->transit.total.cnt < 2) : (stats->transit.current.cnt < 2)) ? 0 : (1e3 * variance), // convert from sec to ms
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->sock_callstats.read.cntRead,
 		   stats->sock_callstats.read.cntReadTimeo,
 		   stats->sock_callstats.read.cntReadErrLen,
@@ -1021,7 +1021,7 @@ void udp_output_read_enhanced_l4s (struct TransferInfo *stats) {
 		   stats->cntError, stats->cntDatagrams,
 		   precision,
 		   pktloss_percent,
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->sock_callstats.read.cntRead,
 		   stats->sock_callstats.read.cntReadTimeo,
 		   stats->sock_callstats.read.cntReadErrLen, (stats->common->Omit ? report_omitted : ""));
@@ -1051,7 +1051,7 @@ void udp_output_read_enhanced_l4s (struct TransferInfo *stats) {
 		   ((stats->final ? stats->transit.total.min : stats->transit.current.min) * 1e3),
 		   ((stats->final ? stats->transit.total.max : stats->transit.current.max) * 1e3),
 		   (stats->final ? (stats->transit.total.cnt < 2) : (stats->transit.current.cnt < 2)) ? 0 : (1e3 * variance), // convert from sec to ms
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->sock_callstats.read.cntRead,
 		   stats->sock_callstats.read.cntReadTimeo,
 		   stats->sock_callstats.read.cntReadErrLen,
@@ -1098,7 +1098,7 @@ void udp_output_read_triptime_l4s (struct TransferInfo *stats) {
 		   stats->cntError, stats->cntDatagrams,
 		   precision,
 		   pktloss_percent,
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->sock_callstats.read.cntRead,
 		   stats->sock_callstats.read.cntReadTimeo,
 		   stats->sock_callstats.read.cntReadErrLen,(stats->common->Omit ? report_omitted : ""));
@@ -1132,7 +1132,7 @@ void udp_output_read_triptime_l4s (struct TransferInfo *stats) {
 		   ((stats->final ? stats->transit.total.min : stats->transit.current.min) * 1e3),
 		   ((stats->final ? stats->transit.total.max : stats->transit.current.max) * 1e3),
 		   (stats->final ? (stats->transit.total.cnt < 2) : (stats->transit.current.cnt < 2)) ? 0 : (1e3 * variance), // convert from sec to ms
-		   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0), // pps
+		   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0), // pps
 		   stats->cntIPG,
 		   llaw_bufstr,
 		   stats->sock_callstats.read.cntRead,
@@ -1175,7 +1175,7 @@ void udp_output_read_triptime_isoch (struct TransferInfo *stats) {
                    (stats->final) ? ((stats->inline_jitter.total.sum / (double)stats->inline_jitter.total.cnt) * 1e3)
                                   : (stats->jitter * 1e3),
                    stats->cntError, stats->cntDatagrams, precision, pktloss_percent,
-                   (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0),  // pps
+                   ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),  // pps
                    stats->isochstats.cntFrames, stats->isochstats.cntFramesMissed,
                    (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)), (stats->common->Omit ? report_omitted : ""));
         } else {
@@ -1197,7 +1197,7 @@ void udp_output_read_triptime_isoch (struct TransferInfo *stats) {
                 (stats->transit.current.cnt < 2)
                     ? 0
                     : 1e3 * (sqrt(stats->transit.current.m2 / (stats->transit.current.cnt - 1))),
-                (stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0),  // pps
+                ((stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0),  // pps
                 stats->isochstats.cntFrames, stats->isochstats.cntFramesMissed, (frame_meantransit * 1e3),
                 stats->isochstats.transit.current.min * 1e3, stats->isochstats.transit.current.max * 1e3,
                 (stats->isochstats.transit.current.cnt < 2)
@@ -1630,7 +1630,7 @@ void udp_output_read_enhanced_csv(struct TransferInfo *stats) {
            (stats->cntDatagrams ? ((100.0 * stats->cntError) / stats->cntDatagrams) : 0), stats->cntOutofOrder,
            stats->sock_callstats.read.cntRead, stats->sock_callstats.read.cntReadTimeo,
            stats->sock_callstats.read.cntReadErrLen,
-           (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
@@ -1670,7 +1670,7 @@ void udp_output_read_triptime_csv(struct TransferInfo *stats) {
              : (stats->transit.current.cnt ? (long)((double)stats->cntBytes / (double)stats->transit.current.cnt) : 0)),
         stats->sock_callstats.read.cntRead, stats->sock_callstats.read.cntReadTimeo,
         stats->sock_callstats.read.cntReadErrLen,
-        (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+        (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
@@ -1689,7 +1689,7 @@ void udp_output_read_triptime_sum_csv(struct TransferInfo *stats) {
            (stats->cntDatagrams ? ((100.0 * stats->cntError) / stats->cntDatagrams) : 0), stats->cntOutofOrder, -1.0,
            -1.0, -1.0, -1.0, -1, -1, stats->sock_callstats.read.cntRead, stats->sock_callstats.read.cntReadTimeo,
            stats->sock_callstats.read.cntReadErrLen,
-           (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
@@ -1722,7 +1722,7 @@ void udp_output_read_isochronous_csv(struct TransferInfo *stats) {
                : 1e3 * (sqrt(stats->isochstats.transit.current.m2 / (stats->isochstats.transit.current.cnt - 1))),
            stats->sock_callstats.read.cntRead, stats->sock_callstats.read.cntReadTimeo,
            stats->sock_callstats.read.cntReadErrLen,
-           (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
@@ -1741,7 +1741,7 @@ void udp_output_read_isochronous_sum_csv(struct TransferInfo *stats) {
            (stats->cntDatagrams ? ((100.0 * stats->cntError) / stats->cntDatagrams) : 0), stats->cntOutofOrder, -1.0,
            -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, stats->sock_callstats.read.cntRead,
            stats->sock_callstats.read.cntReadTimeo, stats->sock_callstats.read.cntReadErrLen,
-           (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
@@ -1760,7 +1760,7 @@ void udp_output_write_enhanced_csv(struct TransferInfo *stats) {
            (stats->cntDatagrams ? ((100.0 * stats->cntError) / stats->cntDatagrams) : 0), stats->cntOutofOrder,
            stats->sock_callstats.write.WriteCnt, stats->sock_callstats.write.WriteErr,
            stats->sock_callstats.write.WriteTimeo,
-           (stats->cntIPG && stats->IPGsum ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
+           (stats->cntIPG && (stats->IPGsum + stats->IPGsumcarry) > 0.0 ? (stats->cntIPG / (stats->IPGsum + stats->IPGsumcarry)) : 0.0));
     cond_flush(stats);
 }
 
