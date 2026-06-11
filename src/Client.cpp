@@ -1810,13 +1810,12 @@ void Client::RunUDPL4S() {
 	    reportstruct->ce_count = l4s_pacer.Get_CECount();
 
 	    u_char tos = ((mSettings->mTOS & 0xFC) | new_ecn);
-#if HAVE_DECL_TCP_TX_DELAY || HAVE_DECL_SO_TXTIME
-	    int currLen = (!isSendDelay(mSettings) ?
-			   writemsg_tos(mySocket, mSettings->mBuf, packet_size, tos) :
-			   writemsg_delay_tos(mySocket, mSettings->mBuf, packet_size, (uint64_t) (mSettings->mSendDelay * 1e6), tos));
+#if HAVE_DECL_SO_TXTIME
+	    uint64_t delay_ns = isSendDelay(mSettings) ? (uint64_t)(mSettings->mSendDelay * 1e6) : 0;
 #else
-	    int currLen = writemsg_tos(mySocket, mSettings->mBuf, packet_size, tos);
+	    uint64_t delay_ns = 0;
 #endif
+	    int currLen = writemsg_delay_tos(mySocket, mSettings->mBuf, packet_size, delay_ns, tos);
 	    if (currLen <= 0) {
 		reportstruct->emptyreport = true;
 		if (currLen == 0) {
