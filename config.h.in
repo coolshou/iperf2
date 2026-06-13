@@ -387,6 +387,9 @@
 /* Define if packet level debugging is desired */
 #undef HAVE_PACKET_DEBUG
 
+/* Professional edition */
+#undef HAVE_PROFESSIONAL
+
 /* */
 #undef HAVE_POSIX_THREAD
 
